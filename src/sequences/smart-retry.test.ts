@@ -40,6 +40,12 @@ import { ZERO_MICROS } from '@/billing/money';
 import { FREE_ANALYSIS_MODEL, FREE_IMAGE_MODEL } from '@/billing/free-sketch';
 import { asStub } from '@/test/as-stub';
 
+// Routes read the stored snapshot; these tests are about the trigger, not the route.
+vi.mock('@/gateway/server/route', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/gateway/server/route')>()),
+  resolveGatewayRoutes: async () => ({}),
+}));
+
 const assertNoActiveStoryboardMock = vi.fn();
 const triggerStoryboardMock = vi.fn();
 vi.doMock('@/sequences/server/launchers', async () => {
