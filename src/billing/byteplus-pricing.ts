@@ -56,6 +56,14 @@ export const BYTEPLUS_RATE_CARD: Record<string, EffectiveFalPricing> = {
     unitPrice: micros(10_700),
     unit: '1000 tokens',
   },
+  // Seedance 2.5 Flash — $7.00 per 1M tokens without video input ($4.30
+  // with); 480p/720p only. Read 2026-11-28 from search excerpts of the
+  // BytePlus pricing page (the page itself was unreachable); it matches
+  // fal's $0.014 at the same 2x markup fal carries on 2.5.
+  'dreamina-seedance-2-5-flash-261115': {
+    unitPrice: micros(7_000),
+    unit: '1000 tokens',
+  },
   // Seedance 2.0 — $7.00 per 1M tokens without video input ($4.30 with).
   // Same no-video-input over-estimate policy as 2.5. Read 2026-09-07.
   'dreamina-seedance-2-0-260128': {

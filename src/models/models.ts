@@ -186,6 +186,25 @@ export const IMAGE_TO_VIDEO_MODELS = {
     // 2.0 family has no draft mode. See `supportsDraftMode`.
     draftMode: true as const,
   },
+  seedance_v2_5_flash: {
+    id: 'bytedance/seedance-2.5/flash/image-to-video',
+    name: 'Seedance 2.5 Flash',
+    vendor: 'ByteDance',
+    license: 'proprietary' as const,
+    qualityRank: 3,
+    ...SEEDANCE_PROMPT_LENGTH,
+    supportsAudio: true,
+    // Same in-clip syntax as Seedance 2.5.
+    supportsInClipMultiShot: true,
+    // Unmeasured: Mini's estimate until PostHog has Flash runs.
+    performance: { estimatedGenerationTime: 120, quality: 'best' as const },
+    // The fast 2.5 tier: 480p/720p, 4-30s, no draft mode. Public fal 2.5,
+    // so like 2.5 it is offered only where the BytePlus via is live (#1519).
+    requiresVia: 'byteplus' as const,
+    // Not in @tanstack/ai-byteplus 1.1.1's table; the adapter takes an
+    // unknown id and lets Ark judge. 404 ModelNotOpen until activated.
+    byteplusId: 'dreamina-seedance-2-5-flash-261115' as const,
+  },
   seedance_v2_mini: {
     id: 'bytedance/seedance-2.0/mini/image-to-video',
     name: 'Seedance 2.0 Mini',
@@ -966,6 +985,19 @@ export const MOTION_REFERENCE_ENDPOINTS: Partial<
     maxCombined: 50,
     // Each video 1.8–30.2s; audio the same. A 2.5 edit (the word "edit")
     // is checked separately at 4–30s (seedanceEditLengthMessage, #2036).
+    videoSeconds: { min: 1.8, max: 30.2, maxCombined: 30.2 },
+    audioSeconds: { min: 1.8, max: 30.2, maxCombined: 30.2 },
+  },
+  seedance_v2_5_flash: {
+    endpointId: 'bytedance/seedance-2.5/flash/reference-to-video',
+    textToVideoEndpointId: 'bytedance/seedance-2.5/flash/text-to-video',
+    tag: (position) => `@Image${position}`,
+    // fal's Flash schema: 10 images / 5 clips / 5 audio. It states no
+    // combined cap, so the sum of the three stands in.
+    maxImages: 10,
+    maxVideos: 5,
+    maxAudio: 5,
+    maxCombined: 20,
     videoSeconds: { min: 1.8, max: 30.2, maxCombined: 30.2 },
     audioSeconds: { min: 1.8, max: 30.2, maxCombined: 30.2 },
   },

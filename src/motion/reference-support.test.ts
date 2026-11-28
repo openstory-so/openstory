@@ -290,7 +290,7 @@ describe('referenceUsability', () => {
 
   it('names the models a clip is too long for, apart from those it fits', () => {
     // The 15.05s clip that surfaced this: four models take clips but cap them
-    // at 15s or less, so the list of models it FITS is only Seedance 2.5 —
+    // at 15s or less, so the list of models it FITS is only the 2.5 pair —
     // which read as "only Seedance 2.5 takes clips".
     const usability = referenceUsability({
       kind: 'video',
@@ -298,7 +298,7 @@ describe('referenceUsability', () => {
     });
     expect(usability.level).toBe('limited');
     if (usability.level !== 'limited') return;
-    expect(usability.models).toEqual(['seedance_v2_5']);
+    expect(usability.models).toEqual(['seedance_v2_5', 'seedance_v2_5_flash']);
     const tooLong = Object.fromEntries(
       usability.tooLong.map(({ model, maxSeconds }) => [model, maxSeconds])
     );

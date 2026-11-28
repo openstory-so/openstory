@@ -30,6 +30,7 @@ describe('supportsDraftMode', () => {
     expect(supportsDraftMode('seedance_v2_5')).toBe(true);
     expect(supportsDraftMode('seedance_v2')).toBe(false);
     expect(supportsDraftMode('seedance_v2_mini')).toBe(false);
+    expect(supportsDraftMode('seedance_v2_5_flash')).toBe(false);
     expect(supportsDraftMode('grok_imagine_video_1_5')).toBe(false);
   });
 });

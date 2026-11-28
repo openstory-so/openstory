@@ -3823,3 +3823,579 @@ export type GetMinimaxH3MaxTextToVideoRequestsByRequestIdResponses = {
 };
 
 export type GetMinimaxH3MaxTextToVideoRequestsByRequestIdResponse = GetMinimaxH3MaxTextToVideoRequestsByRequestIdResponses[keyof GetMinimaxH3MaxTextToVideoRequestsByRequestIdResponses];
+
+/**
+ * Seedance2I2VFastInput
+ */
+export type Seedance25FlashImageToVideoInput = {
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Always "auto" for image-to-video
+   */
+  aspect_ratio?: string;
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Image Url
+   *
+   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   */
+  image_url: string | Blob | File;
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+  /**
+   * End Image Url
+   *
+   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   */
+  end_image_url?: string | unknown;
+  /**
+   * Prompt
+   *
+   * The text prompt describing the desired motion and action for the video.
+   */
+  prompt?: string | unknown;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashImageToVideoOutput = {
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+};
+
+/**
+ * Seedance2R2VFastInput
+ */
+export type Seedance25FlashReferenceToVideoInput = {
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Audio Urls
+   *
+   * Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 5 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds.
+   */
+  audio_urls?: Array<string>;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Image Urls
+   *
+   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 10 images.
+   */
+  image_urls?: Array<string>;
+  /**
+   * Video Urls
+   *
+   * Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 5 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
+   */
+  video_urls?: Array<string>;
+  /**
+   * Prompt
+   *
+   * The text prompt used to generate the video.
+   */
+  prompt?: string | unknown;
+  /**
+   * Seed
+   *
+   * Random seed for reproducibility. Note that results may still vary slightly even with the same seed.
+   */
+  seed?: number | unknown;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Task
+   *
+   * The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.
+   */
+  task?: 'auto' | 'reference' | 'editing' | 'extension';
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashReferenceToVideoOutput = {
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+};
+
+/**
+ * Seedance2T2VFastInput
+ */
+export type Seedance25FlashTextToVideoInput = {
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+  /**
+   * Prompt
+   *
+   * The text prompt used to generate the video
+   */
+  prompt: string;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashTextToVideoOutput = {
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was cancelled.
+   */
+  200: {
+    /**
+     * Whether the request was cancelled successfully.
+     */
+    success?: boolean;
+  };
+};
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashImageToVideoData = {
+  body: Seedance25FlashImageToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video';
+};
+
+export type PostBytedanceSeedance25FlashImageToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashImageToVideoResponse = PostBytedanceSeedance25FlashImageToVideoResponses[keyof PostBytedanceSeedance25FlashImageToVideoResponses];
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashImageToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses];
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was cancelled.
+   */
+  200: {
+    /**
+     * Whether the request was cancelled successfully.
+     */
+    success?: boolean;
+  };
+};
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashReferenceToVideoData = {
+  body: Seedance25FlashReferenceToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video';
+};
+
+export type PostBytedanceSeedance25FlashReferenceToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashReferenceToVideoResponse = PostBytedanceSeedance25FlashReferenceToVideoResponses[keyof PostBytedanceSeedance25FlashReferenceToVideoResponses];
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashReferenceToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses];
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was cancelled.
+   */
+  200: {
+    /**
+     * Whether the request was cancelled successfully.
+     */
+    success?: boolean;
+  };
+};
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashTextToVideoData = {
+  body: Seedance25FlashTextToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video';
+};
+
+export type PostBytedanceSeedance25FlashTextToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashTextToVideoResponse = PostBytedanceSeedance25FlashTextToVideoResponses[keyof PostBytedanceSeedance25FlashTextToVideoResponses];
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashTextToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses];

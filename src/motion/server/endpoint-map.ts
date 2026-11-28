@@ -22,6 +22,9 @@ import {
   zSeedance20MiniImageToVideoInput,
   zSeedance20MiniReferenceToVideoInput,
   zSeedance20MiniTextToVideoInput,
+  zSeedance25FlashImageToVideoInput,
+  zSeedance25FlashReferenceToVideoInput,
+  zSeedance25FlashTextToVideoInput,
   zSeedance25ImageToVideoInput,
   zSeedance25ReferenceToVideoInput,
   zSeedance25TextToVideoInput,
@@ -47,6 +50,9 @@ import {
   Seedance20MiniImageToVideoInputSchema,
   Seedance20MiniReferenceToVideoInputSchema,
   Seedance20MiniTextToVideoInputSchema,
+  Seedance25FlashImageToVideoInputSchema,
+  Seedance25FlashReferenceToVideoInputSchema,
+  Seedance25FlashTextToVideoInputSchema,
   Seedance25ImageToVideoInputSchema,
   Seedance25ReferenceToVideoInputSchema,
   Seedance25TextToVideoInputSchema,
@@ -72,6 +78,9 @@ export type MotionJSONSchema =
   | typeof Seedance20MiniImageToVideoInputSchema
   | typeof Seedance20MiniReferenceToVideoInputSchema
   | typeof Seedance20MiniTextToVideoInputSchema
+  | typeof Seedance25FlashImageToVideoInputSchema
+  | typeof Seedance25FlashReferenceToVideoInputSchema
+  | typeof Seedance25FlashTextToVideoInputSchema
   | typeof Seedance25ImageToVideoInputSchema
   | typeof Seedance25ReferenceToVideoInputSchema
   | typeof Seedance25TextToVideoInputSchema
@@ -91,6 +100,12 @@ export const MOTION_INPUT_SCHEMAS = {
   'bytedance/seedance-2.0/mini/reference-to-video':
     zSeedance20MiniReferenceToVideoInput,
   'bytedance/seedance-2.0/mini/text-to-video': zSeedance20MiniTextToVideoInput,
+  'bytedance/seedance-2.5/flash/image-to-video':
+    zSeedance25FlashImageToVideoInput,
+  'bytedance/seedance-2.5/flash/reference-to-video':
+    zSeedance25FlashReferenceToVideoInput,
+  'bytedance/seedance-2.5/flash/text-to-video':
+    zSeedance25FlashTextToVideoInput,
   'bytedance/seedance-2.5/image-to-video': zSeedance25ImageToVideoInput,
   'bytedance/seedance-2.5/reference-to-video': zSeedance25ReferenceToVideoInput,
   'bytedance/seedance-2.5/text-to-video': zSeedance25TextToVideoInput,
@@ -138,6 +153,12 @@ export const MOTION_JSON_SCHEMAS = {
     Seedance20MiniReferenceToVideoInputSchema,
   'bytedance/seedance-2.0/mini/text-to-video':
     Seedance20MiniTextToVideoInputSchema,
+  'bytedance/seedance-2.5/flash/image-to-video':
+    Seedance25FlashImageToVideoInputSchema,
+  'bytedance/seedance-2.5/flash/reference-to-video':
+    Seedance25FlashReferenceToVideoInputSchema,
+  'bytedance/seedance-2.5/flash/text-to-video':
+    Seedance25FlashTextToVideoInputSchema,
   'bytedance/seedance-2.5/image-to-video': Seedance25ImageToVideoInputSchema,
   'bytedance/seedance-2.5/reference-to-video':
     Seedance25ReferenceToVideoInputSchema,
@@ -197,6 +218,18 @@ export const MOTION_TRANSFORMS: {
   'bytedance/seedance-2.0/mini/text-to-video': motionTransform(
     zSeedance20MiniTextToVideoInput,
     Seedance20MiniTextToVideoInputSchema
+  ),
+  'bytedance/seedance-2.5/flash/image-to-video': motionTransform(
+    zSeedance25FlashImageToVideoInput,
+    Seedance25FlashImageToVideoInputSchema
+  ),
+  'bytedance/seedance-2.5/flash/reference-to-video': motionTransform(
+    zSeedance25FlashReferenceToVideoInput,
+    Seedance25FlashReferenceToVideoInputSchema
+  ),
+  'bytedance/seedance-2.5/flash/text-to-video': motionTransform(
+    zSeedance25FlashTextToVideoInput,
+    Seedance25FlashTextToVideoInputSchema
   ),
   'bytedance/seedance-2.5/image-to-video': motionTransform(
     zSeedance25ImageToVideoInput,

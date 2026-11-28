@@ -60,13 +60,14 @@ Most image models support **reference image editing** via dedicated edit endpoin
 
 These models animate still images into video clips.
 
-| Model                  | Vendor    | Est. Time | License     | Notes                                      |
-| ---------------------- | --------- | --------- | ----------- | ------------------------------------------ |
-| **MiniMax H3 Max**     | MiniMax   | ~10s      | Proprietary | Turbo default; native audio                |
-| **Seedance 2.0**       | ByteDance | ~3.5 min  | Proprietary | Quality default; native audio              |
-| Seedance 2.0 Mini      | ByteDance | ~2 min    | Proprietary | Half the 2.0 rate, 720p; BytePlus via only |
-| Grok Imagine Video 1.5 | SpaceXAI  | ~30s      | Proprietary | Highest quality ranking                    |
-| Kling 4.0              | Kling     | ~5 min    | Proprietary | Native audio, always on; up to 30s         |
+| Model                  | Vendor    | Est. Time | License     | Notes                                             |
+| ---------------------- | --------- | --------- | ----------- | ------------------------------------------------- |
+| **MiniMax H3 Max**     | MiniMax   | ~10s      | Proprietary | Turbo default; native audio                       |
+| **Seedance 2.0**       | ByteDance | ~3.5 min  | Proprietary | Quality default; native audio                     |
+| Seedance 2.0 Mini      | ByteDance | ~2 min    | Proprietary | Half the 2.0 rate, 720p; BytePlus via only        |
+| Seedance 2.5 Flash     | ByteDance | ~2 min    | Proprietary | Fast 2.5 tier, 720p, up to 30s; BytePlus via only |
+| Grok Imagine Video 1.5 | SpaceXAI  | ~30s      | Proprietary | Highest quality ranking                           |
+| Kling 4.0              | Kling     | ~5 min    | Proprietary | Native audio, always on; up to 30s                |
 
 ### Aspect Ratio Compatibility
 

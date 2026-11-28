@@ -49,6 +49,7 @@ export const TURBO_IMAGE_MODELS = [
 export const TURBO_VIDEO_MODELS = [
   'minimax_h3_max',
   'grok_imagine_video_1_5',
+  'seedance_v2_5_flash',
   'seedance_v2_mini',
 ] as const satisfies readonly ImageToVideoModel[];
 

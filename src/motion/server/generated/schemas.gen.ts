@@ -4435,3 +4435,740 @@ export const H3MaxTextToVideoOutputSchema = {
   ],
   title: 'TurboTextToVideoHailuo03Output'
 } as const;
+
+export const Seedance25FlashImageToVideoInputSchema = {
+  type: 'object',
+  required: [
+    'image_url'
+  ],
+  title: 'Seedance2I2VFastInput',
+  properties: {
+    resolution: {
+      type: 'string',
+      title: 'Resolution',
+      enum: [
+        '480p',
+        '720p'
+      ],
+      default: '720p',
+      description: 'Video resolution - 480p for faster generation, 720p for quality.'
+    },
+    output_format: {
+      type: 'string',
+      title: 'Output Format',
+      enum: [
+        'mp4',
+        'mov'
+      ],
+      examples: [
+        'mp4',
+        'mov'
+      ],
+      default: 'mp4',
+      description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+    },
+    aspect_ratio: {
+      type: 'string',
+      title: 'Aspect Ratio',
+      const: 'auto',
+      default: 'auto',
+      description: 'The aspect ratio of the generated video. Always "auto" for image-to-video'
+    },
+    bitrate_mode: {
+      type: 'string',
+      title: 'Bitrate Mode',
+      enum: [
+        'standard',
+        'high'
+      ],
+      examples: [
+        'standard'
+      ],
+      default: 'standard',
+      description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+    },
+    return_last_frame: {
+      type: 'boolean',
+      title: 'Return Last Frame',
+      default: false,
+      description: 'If true, also return the last frame of the generated video as an image.'
+    },
+    duration: {
+      type: 'string',
+      title: 'Duration',
+      enum: [
+        'auto',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
+        '17',
+        '18',
+        '19',
+        '20',
+        '21',
+        '22',
+        '23',
+        '24',
+        '25',
+        '26',
+        '27',
+        '28',
+        '29',
+        '30'
+      ],
+      default: 'auto',
+      description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+    },
+    image_url: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'string',
+          format: 'binary'
+        }
+      ],
+      'x-fal-file-input': true,
+      title: 'Image Url',
+      examples: [
+        'https://v3b.fal.media/files/b/0a8eba37/Cqg-4Uwzyz4DELfceT1CF_a17e588773ec45b1a9e6f100a787b80b.jpg'
+      ],
+      description: 'The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.'
+    },
+    codec: {
+      type: 'string',
+      title: 'Codec',
+      enum: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      examples: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      default: 'auto',
+      description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+    },
+    end_user_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'End User Id',
+      description: 'The unique user ID of the end user.'
+    },
+    end_image_url: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'End Image Url',
+      description: 'The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.'
+    },
+    prompt: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Prompt',
+      examples: [
+        'An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea.'
+      ],
+      description: 'The text prompt describing the desired motion and action for the video.'
+    },
+    generate_audio: {
+      type: 'boolean',
+      title: 'Generate Audio',
+      default: true,
+      description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+    }
+  },
+  'x-fal-order-properties': [
+    'prompt',
+    'image_url',
+    'end_image_url',
+    'resolution',
+    'duration',
+    'aspect_ratio',
+    'generate_audio',
+    'bitrate_mode',
+    'codec',
+    'output_format',
+    'return_last_frame',
+    'end_user_id'
+  ]
+} as const;
+
+export const Seedance25FlashImageToVideoOutputSchema = {
+  type: 'object',
+  required: [
+    'video',
+    'seed'
+  ],
+  title: 'Seedance2VideoOutput',
+  properties: {
+    last_frame: {
+      anyOf: [
+        {
+          $ref: '#/components/schemas/File'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      description: 'The last frame of the generated video, when return_last_frame is true.'
+    },
+    draft_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Draft Id',
+      description: 'The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.'
+    },
+    video: {
+      examples: [
+        {
+          url: 'https://storage.googleapis.com/falserverless/example_outputs/bytedance/seedance_2/output.mp4'
+        }
+      ],
+      $ref: '#/components/schemas/File',
+      description: 'The generated video file.'
+    },
+    seed: {
+      type: 'integer',
+      title: 'Seed',
+      examples: [
+        42
+      ],
+      description: 'The seed used for generation.'
+    }
+  },
+  'x-fal-order-properties': [
+    'video',
+    'seed',
+    'draft_id',
+    'last_frame'
+  ]
+} as const;
+
+export const Seedance25FlashReferenceToVideoInputSchema = {
+  type: 'object',
+  title: 'Seedance2R2VFastInput',
+  properties: {
+    codec: {
+      type: 'string',
+      title: 'Codec',
+      enum: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      examples: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      default: 'auto',
+      description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+    },
+    audio_urls: {
+      type: 'array',
+      title: 'Audio Urls',
+      items: {
+        type: 'string',
+        _fal_ui_field: 'audio',
+        'x-fal-file-input': true
+      },
+      description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 5 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds.'
+    },
+    aspect_ratio: {
+      type: 'string',
+      title: 'Aspect Ratio',
+      enum: [
+        'auto',
+        '21:9',
+        '16:9',
+        '4:3',
+        '1:1',
+        '3:4',
+        '9:16'
+      ],
+      default: 'auto',
+      description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+    },
+    bitrate_mode: {
+      type: 'string',
+      title: 'Bitrate Mode',
+      enum: [
+        'standard',
+        'high'
+      ],
+      examples: [
+        'standard'
+      ],
+      default: 'standard',
+      description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+    },
+    image_urls: {
+      type: 'array',
+      title: 'Image Urls',
+      items: {
+        type: 'string',
+        'x-fal-file-input': true
+      },
+      description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 10 images.'
+    },
+    video_urls: {
+      type: 'array',
+      title: 'Video Urls',
+      items: {
+        type: 'string',
+        _fal_ui_field: 'video',
+        'x-fal-file-input': true
+      },
+      description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 5 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.'
+    },
+    prompt: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Prompt',
+      examples: [
+        'An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea.'
+      ],
+      description: 'The text prompt used to generate the video.'
+    },
+    seed: {
+      anyOf: [
+        {
+          type: 'integer'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Seed',
+      description: 'Random seed for reproducibility. Note that results may still vary slightly even with the same seed.'
+    },
+    generate_audio: {
+      type: 'boolean',
+      title: 'Generate Audio',
+      default: true,
+      description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+    },
+    resolution: {
+      type: 'string',
+      title: 'Resolution',
+      enum: [
+        '480p',
+        '720p'
+      ],
+      default: '720p',
+      description: 'Video resolution - 480p for faster generation, 720p for quality.'
+    },
+    output_format: {
+      type: 'string',
+      title: 'Output Format',
+      enum: [
+        'mp4',
+        'mov'
+      ],
+      examples: [
+        'mp4',
+        'mov'
+      ],
+      default: 'mp4',
+      description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+    },
+    return_last_frame: {
+      type: 'boolean',
+      title: 'Return Last Frame',
+      default: false,
+      description: 'If true, also return the last frame of the generated video as an image.'
+    },
+    duration: {
+      type: 'string',
+      title: 'Duration',
+      enum: [
+        'auto',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
+        '17',
+        '18',
+        '19',
+        '20',
+        '21',
+        '22',
+        '23',
+        '24',
+        '25',
+        '26',
+        '27',
+        '28',
+        '29',
+        '30'
+      ],
+      default: 'auto',
+      description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+    },
+    task: {
+      type: 'string',
+      title: 'Task',
+      enum: [
+        'auto',
+        'reference',
+        'editing',
+        'extension'
+      ],
+      default: 'reference',
+      description: 'The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.'
+    },
+    end_user_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'End User Id',
+      description: 'The unique user ID of the end user.'
+    }
+  },
+  'x-fal-order-properties': [
+    'prompt',
+    'task',
+    'image_urls',
+    'video_urls',
+    'audio_urls',
+    'resolution',
+    'duration',
+    'aspect_ratio',
+    'generate_audio',
+    'bitrate_mode',
+    'codec',
+    'output_format',
+    'return_last_frame',
+    'seed',
+    'end_user_id'
+  ]
+} as const;
+
+export const Seedance25FlashReferenceToVideoOutputSchema = {
+  type: 'object',
+  required: [
+    'video',
+    'seed'
+  ],
+  title: 'Seedance2VideoOutput',
+  properties: {
+    last_frame: {
+      anyOf: [
+        {
+          $ref: '#/components/schemas/File'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      description: 'The last frame of the generated video, when return_last_frame is true.'
+    },
+    draft_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Draft Id',
+      description: 'The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.'
+    },
+    video: {
+      examples: [
+        {
+          url: 'https://storage.googleapis.com/falserverless/example_outputs/bytedance/seedance_2/output.mp4'
+        }
+      ],
+      $ref: '#/components/schemas/File',
+      description: 'The generated video file.'
+    },
+    seed: {
+      type: 'integer',
+      title: 'Seed',
+      examples: [
+        42
+      ],
+      description: 'The seed used for generation.'
+    }
+  },
+  'x-fal-order-properties': [
+    'video',
+    'seed',
+    'draft_id',
+    'last_frame'
+  ]
+} as const;
+
+export const Seedance25FlashTextToVideoInputSchema = {
+  type: 'object',
+  required: [
+    'prompt'
+  ],
+  title: 'Seedance2T2VFastInput',
+  properties: {
+    resolution: {
+      type: 'string',
+      title: 'Resolution',
+      enum: [
+        '480p',
+        '720p'
+      ],
+      default: '720p',
+      description: 'Video resolution - 480p for faster generation, 720p for quality.'
+    },
+    output_format: {
+      type: 'string',
+      title: 'Output Format',
+      enum: [
+        'mp4',
+        'mov'
+      ],
+      examples: [
+        'mp4',
+        'mov'
+      ],
+      default: 'mp4',
+      description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+    },
+    aspect_ratio: {
+      type: 'string',
+      title: 'Aspect Ratio',
+      enum: [
+        'auto',
+        '21:9',
+        '16:9',
+        '4:3',
+        '1:1',
+        '3:4',
+        '9:16'
+      ],
+      default: 'auto',
+      description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+    },
+    bitrate_mode: {
+      type: 'string',
+      title: 'Bitrate Mode',
+      enum: [
+        'standard',
+        'high'
+      ],
+      examples: [
+        'standard'
+      ],
+      default: 'standard',
+      description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+    },
+    return_last_frame: {
+      type: 'boolean',
+      title: 'Return Last Frame',
+      default: false,
+      description: 'If true, also return the last frame of the generated video as an image.'
+    },
+    duration: {
+      type: 'string',
+      title: 'Duration',
+      enum: [
+        'auto',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
+        '17',
+        '18',
+        '19',
+        '20',
+        '21',
+        '22',
+        '23',
+        '24',
+        '25',
+        '26',
+        '27',
+        '28',
+        '29',
+        '30'
+      ],
+      default: 'auto',
+      description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+    },
+    codec: {
+      type: 'string',
+      title: 'Codec',
+      enum: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      examples: [
+        'auto',
+        'H264',
+        'H265'
+      ],
+      default: 'auto',
+      description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+    },
+    end_user_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'End User Id',
+      description: 'The unique user ID of the end user.'
+    },
+    prompt: {
+      type: 'string',
+      title: 'Prompt',
+      examples: [
+        'An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea.'
+      ],
+      description: 'The text prompt used to generate the video'
+    },
+    generate_audio: {
+      type: 'boolean',
+      title: 'Generate Audio',
+      default: true,
+      description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+    }
+  },
+  'x-fal-order-properties': [
+    'prompt',
+    'resolution',
+    'duration',
+    'aspect_ratio',
+    'generate_audio',
+    'bitrate_mode',
+    'codec',
+    'output_format',
+    'return_last_frame',
+    'end_user_id'
+  ]
+} as const;
+
+export const Seedance25FlashTextToVideoOutputSchema = {
+  type: 'object',
+  required: [
+    'video',
+    'seed'
+  ],
+  title: 'Seedance2VideoOutput',
+  properties: {
+    last_frame: {
+      anyOf: [
+        {
+          $ref: '#/components/schemas/File'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      description: 'The last frame of the generated video, when return_last_frame is true.'
+    },
+    draft_id: {
+      anyOf: [
+        {
+          type: 'string'
+        },
+        {
+          type: 'null'
+        }
+      ],
+      title: 'Draft Id',
+      description: 'The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.'
+    },
+    video: {
+      examples: [
+        {
+          url: 'https://storage.googleapis.com/falserverless/example_outputs/bytedance/seedance_2/output.mp4'
+        }
+      ],
+      $ref: '#/components/schemas/File',
+      description: 'The generated video file.'
+    },
+    seed: {
+      type: 'integer',
+      title: 'Seed',
+      examples: [
+        42
+      ],
+      description: 'The seed used for generation.'
+    }
+  },
+  'x-fal-order-properties': [
+    'video',
+    'seed',
+    'draft_id',
+    'last_frame'
+  ]
+} as const;

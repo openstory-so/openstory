@@ -83,6 +83,11 @@ describe('Seedance catalog split', () => {
     expect(isNativeBytePlusVideoModel('seedance_v2_5')).toBe(true);
     expect(isNativeBytePlusVideoModel('seedance_v2')).toBe(true);
     expect(isNativeBytePlusVideoModel('seedance_v2_mini')).toBe(true);
+    expect(isNativeBytePlusVideoModel('seedance_v2_5_flash')).toBe(true);
+    expect(isOfferedVideoModel('seedance_v2_5_flash')).toBe(false);
+    expect(isOfferedVideoModel('seedance_v2_5_flash', { byteplus: true })).toBe(
+      true
+    );
     // fal enterprise 2.0 takes photoreal faces, so 2.0 is offered everywhere;
     // Mini has no enterprise endpoint and is BytePlus-only like 2.5.
     expect(isOfferedVideoModel('seedance_v2_mini')).toBe(false);
@@ -276,6 +281,7 @@ describe('supportsReferenceOnlyMotion', () => {
       'minimax_h3_max',
       'seedance_v2',
       'seedance_v2_5',
+      'seedance_v2_5_flash',
       'seedance_v2_mini',
     ]);
   });

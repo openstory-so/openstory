@@ -27,6 +27,10 @@ export const MOTION_DURATION_GRID = {
     4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
     24, 25, 26, 27, 28, 29, 30,
   ],
+  seedance_v2_5_flash: [
+    4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+    24, 25, 26, 27, 28, 29, 30,
+  ],
 } as const satisfies Record<ImageToVideoModel, readonly number[]>;
 
 /** `resolution` enum on the model's image-to-video endpoint. Empty = fixed size. */
@@ -41,6 +45,7 @@ export const MOTION_RESOLUTION_TOKENS = {
   seedance_v2: ['480p', '720p', '1080p', '4k'],
   seedance_v2_mini: ['480p', '720p'],
   seedance_v2_5: ['480p', '720p', '1080p'],
+  seedance_v2_5_flash: ['480p', '720p'],
 } as const satisfies Record<ImageToVideoModel, readonly string[]>;
 
 export function durationGridForModel(modelKey: ImageToVideoModel): number[] {
@@ -84,6 +89,7 @@ export const MOTION_ASPECT_RATIOS = {
   seedance_v2: ['16:9', '9:16', '1:1'],
   seedance_v2_mini: ['16:9', '9:16', '1:1'],
   seedance_v2_5: ['16:9', '9:16', '1:1'],
+  seedance_v2_5_flash: ['16:9', '9:16', '1:1'],
 } as const satisfies Record<ImageToVideoModel, readonly AspectRatio[]>;
 
 export function modelSupportsAspectRatio(
