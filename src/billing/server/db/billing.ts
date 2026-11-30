@@ -1684,10 +1684,42 @@ export function createBillingMethods(
       .where(eq(organizationBillingSettings.organizationId, organizationId));
   }
 
+  /** Take one of `limit` free vision calls (#2390); false when none is left. */
+  async function claimFreeVision(limit: number): Promise<boolean> {
+    await read.getBillingSettings();
+    const claimed = await db
+      .update(organizationBillingSettings)
+      .set({
+        freeVisionUsed: sql`${organizationBillingSettings.freeVisionUsed} + 1`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(organizationBillingSettings.organizationId, organizationId),
+          lt(organizationBillingSettings.freeVisionUsed, limit)
+        )
+      )
+      .returning({ id: organizationBillingSettings.organizationId });
+    return claimed.length > 0;
+  }
+
+  /** Give a free vision call back when it failed or used the organization's key. */
+  async function releaseFreeVision(): Promise<void> {
+    await db
+      .update(organizationBillingSettings)
+      .set({
+        freeVisionUsed: sql`max(${organizationBillingSettings.freeVisionUsed} - 1, 0)`,
+        updatedAt: new Date(),
+      })
+      .where(eq(organizationBillingSettings.organizationId, organizationId));
+  }
+
   return {
     ...read,
     claimFreeSequence,
     releaseFreeSequence,
+    claimFreeVision,
+    releaseFreeVision,
     addCredits,
     saveStripeCustomerId,
     clearAutoTopUpFailure,

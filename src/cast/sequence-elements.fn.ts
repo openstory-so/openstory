@@ -5,9 +5,7 @@ import {
   describeElementImage,
   ELEMENT_VISION_MODEL,
 } from '@/cast/server/element-vision';
-import { reportMissingBillingCost } from '@/billing/billing-observability';
-import { estimateLLMCost } from '@/billing/cost-estimation';
-import { InsufficientCreditsError } from '@/platform/errors';
+import { runBilledVision } from '@/billing/server/free-vision';
 import { generateId } from '@/platform/id';
 import { ulidSchema } from '@/platform/server/schemas/id.schemas';
 import {
@@ -106,43 +104,26 @@ export const analyzeDraftElementFn = createServerFn({ method: 'POST' })
     const { scopedDb } = context;
     const llmKeyInfo =
       await scopedDb.apiKeys.resolveLlmKey(ELEMENT_VISION_MODEL);
-    if (llmKeyInfo.source !== 'organization') {
-      const estimatedCost = estimateLLMCost(1);
-      const canAfford = await scopedDb.billing.hasEnoughCredits(estimatedCost);
-      if (!canAfford) {
-        throw new InsufficientCreditsError(
-          'Insufficient credits for element vision'
-        );
-      }
-    }
-
-    const result = await describeElementImage({
-      imageUrl: data.publicUrl,
-      filename: data.filename,
+    const result = await runBilledVision(scopedDb, {
       llmKey: llmKeyInfo,
-      resolveLlmKey: (model) => scopedDb.apiKeys.resolveLlmKey(model),
-      observability: {
-        userId: context.user.id,
-        tags: ['vision', 'draft'],
-        metadata: { draft: true },
-      },
+      media: 'still',
+      label: 'Element vision',
+      source: 'draft-element-vision',
+      idempotencyKey: `draft-vision:${data.publicUrl}`,
+      metadata: { draft: true, publicUrl: data.publicUrl },
+      run: () =>
+        describeElementImage({
+          imageUrl: data.publicUrl,
+          filename: data.filename,
+          llmKey: llmKeyInfo,
+          resolveLlmKey: (model) => scopedDb.apiKeys.resolveLlmKey(model),
+          observability: {
+            userId: context.user.id,
+            tags: ['vision', 'draft'],
+            metadata: { draft: true },
+          },
+        }),
     });
-
-    if (!result.usedOwnKey) {
-      if (result.costMicros > 0) {
-        await scopedDb.billing.deductCredits(result.costMicros, {
-          description: `Element vision (${result.model})`,
-          metadata: { model: result.model, draft: true },
-          idempotencyKey: `draft-vision:${data.publicUrl}`,
-        });
-      } else {
-        reportMissingBillingCost({
-          source: 'draft-element-vision',
-          modelId: result.model,
-          metadata: { draft: true, publicUrl: data.publicUrl },
-        });
-      }
-    }
     return {
       description: result.description,
       consistencyTag: result.consistencyTag,

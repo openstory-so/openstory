@@ -11,6 +11,8 @@ import {
 import { type GenerationStage, stageIndex } from '@/sequences/pipeline';
 
 export const FREE_SEQUENCE_LIMIT = 3;
+/** Vision calls on uploaded stills, per organization, across all its sequences. */
+export const FREE_VISION_LIMIT = 10;
 export const FREE_SCRIPT_MAX_CHARS = 3000;
 const FREE_STOP_AT: GenerationStage = 'dialogue';
 export const FREE_ANALYSIS_MODEL = TURBO_DEFAULT_ANALYSIS;

@@ -333,7 +333,9 @@ changing the area, and update it in the same PR.**
   unfunded organization (`isUnfunded`) gets three sequences up to dialogue on
   our models, unheld. Decided only in `createSequences`; the slot count is on
   `organization_billing_settings`, never counted from sequence rows. Downloads
-  of a `freeSketch` sequence wait for funds in `listSequenceAssets`.
+  of a `freeSketch` sequence wait for funds in `listSequenceAssets`. Vision on
+  uploaded stills is free for ten calls per organization: bill it only through
+  `runBilledVision`, never a bare `deductCredits` (it overdraws).
 - **Sequence asset download (#2209)** — `docs/architecture/asset-download.md`.
   The manifest is the product (`GET /api/v1/sequences/$id/assets`, MCP
   `list_sequence_assets`). Default scope is the current cut; `scope=history`
