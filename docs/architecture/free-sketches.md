@@ -52,7 +52,10 @@ refusal. It covers the real-person check, `describeUpload` and
 `analyzeDraftElementFn`. A clip never uses a free call.
 
 The count is `organization_billing_settings.free_vision_used`, claimed by the
-same guarded `UPDATE` as a slot and given back when the call throws. It is per
+same guarded `UPDATE` as a slot. A call that throws stays spent, retries
+included: the model may have answered, and been paid, before the reply was
+rejected, so a refund would let a crafted upload get round the limit. It is
+given back only when the organization's own key paid. It is per
 organization, not per sequence: an upload is checked as its bytes land, often
 before a sequence exists, and characters and locations belong to the
 organization. It does not depend on a free slot, so the third sketch can still

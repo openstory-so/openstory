@@ -44,13 +44,8 @@ export async function runBilledVision<
   T extends { costMicros: Microdollars; usedOwnKey: boolean; model: string },
 >(scopedDb: VisionBillingDb, call: VisionCall<T>): Promise<T> {
   const free = await claimsFreeCall(scopedDb, call);
-  let result: T;
-  try {
-    result = await call.run();
-  } catch (error) {
-    if (free) await scopedDb.billing.releaseFreeVision();
-    throw error;
-  }
+  // A throw keeps the free call spent: an unusable reply still cost us.
+  const result = await call.run();
 
   if (result.usedOwnKey) {
     if (free) await scopedDb.billing.releaseFreeVision();

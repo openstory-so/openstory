@@ -93,12 +93,17 @@ describe('runBilledVision (#2390)', () => {
     expect(await org.billing.getBalance()).toBe(0);
   });
 
-  it('gives a failed call back and keeps its error', async () => {
+  it('spends the allowance on failed calls, so failing on purpose is capped', async () => {
     const org = await newOrganization();
-    await expect(
-      call(org, { run: () => Promise.reject(new Error('model down')) })
-    ).rejects.toThrow('model down');
-    expect(await used(org)).toBe(0);
+    const run = vi.fn(() => Promise.reject(new Error('empty reply')));
+    for (let i = 0; i < FREE_VISION_LIMIT; i++) {
+      await expect(call(org, { run })).rejects.toThrow('empty reply');
+    }
+    await expect(call(org, { run })).rejects.toBeInstanceOf(
+      InsufficientCreditsError
+    );
+    expect(run).toHaveBeenCalledTimes(FREE_VISION_LIMIT);
+    expect(await used(org)).toBe(FREE_VISION_LIMIT);
   });
 
   it('never uses a free call on a clip', async () => {

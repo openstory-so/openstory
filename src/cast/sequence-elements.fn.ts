@@ -96,7 +96,7 @@ export const analyzeDraftElementFn = createServerFn({ method: 'POST' })
     zodValidator(
       z.object({
         publicUrl: mediaUrlSchema,
-        filename: z.string().min(1),
+        filename: z.string().min(1).max(255),
       })
     )
   )

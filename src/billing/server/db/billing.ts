@@ -1703,7 +1703,7 @@ export function createBillingMethods(
     return claimed.length > 0;
   }
 
-  /** Give a free vision call back when it failed or used the organization's key. */
+  /** Give a free vision call back when the organization's key paid. Never on a failure. */
   async function releaseFreeVision(): Promise<void> {
     await db
       .update(organizationBillingSettings)
