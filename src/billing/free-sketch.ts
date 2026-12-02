@@ -25,13 +25,13 @@ export function freeSketchRefusal(run: {
   script: string;
 }): string | null {
   if (stageIndex(run.stopAt) > stageIndex(FREE_STOP_AT)) {
-    return 'Free sketches stop at dialogue. Add credits to render video or music.';
+    return 'Free animatics stop at dialogue. Add credits to render video or music.';
   }
   if (run.generateStartFrames) {
-    return 'Free sketches have no start frames. Add credits to turn them on.';
+    return 'Free animatics have no start frames. Add credits to turn them on.';
   }
   if (run.script.length > FREE_SCRIPT_MAX_CHARS) {
-    return `Free sketches take a script up to ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters. Shorten it or add credits.`;
+    return `Free animatics take a script up to ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters. Shorten it or add credits.`;
   }
   return null;
 }

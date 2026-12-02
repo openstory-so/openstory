@@ -267,7 +267,7 @@ describe('listSequenceAssets', () => {
 
     await expect(
       listSequenceAssets(reads(organizationId), sequenceId, options)
-    ).rejects.toThrow('Add credits or a key to download a free sketch.');
+    ).rejects.toThrow('Add credits or a key to download a free animatic.');
 
     await createBillingMethods(db, organizationId, 'user-1').addCredits(
       micros(1_000_000),

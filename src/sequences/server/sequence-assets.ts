@@ -211,7 +211,7 @@ export async function listSequenceAssets(
   if (!sequence) throw new NotFoundError('Sequence not found');
   if (sequence.freeSketch && (await isUnfunded(db))) {
     throw new InsufficientCreditsError(
-      'Add credits or a key to download a free sketch.'
+      'Add credits or a key to download a free animatic.'
     );
   }
   const includeDiscarded = options.scope === 'history';

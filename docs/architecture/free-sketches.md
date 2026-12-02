@@ -76,6 +76,11 @@ the MCP `get_*` tools still hand out.
 The composer asks `freeSketchRefusal` too, so a run off the free terms opens
 the billing gate instead of failing on the server.
 
+Users see them as "free animatics". `FreeAnimaticsDialog`
+(`src/billing/ui/free-animatics-dialog.tsx`, mounted in `AppLayout`) says
+what one includes, once per user (localStorage), while the organization has a
+slot left. It reuses the gift header of the removed welcome-credits dialog.
+
 ## Not done
 
 Sheet redraws and `ElementVisionWorkflow` (an element added to an existing
