@@ -45,6 +45,7 @@ import type { ScopedDb } from '@/platform/server/db/scoped';
 import { toWorkflowScopedDb } from '@/platform/server/db/scoped-workflow';
 import {
   ConflictError,
+  InsufficientCreditsError,
   NotFoundError,
   ValidationError,
 } from '@/platform/errors';
@@ -334,6 +335,12 @@ export const createSequences = createServerOnlyFn(
           (await context.scopedDb.billing.claimFreeSequence(
             FREE_SEQUENCE_LIMIT
           ));
+        // Lost the last slot to a concurrent create.
+        if (free && !freeSketch) {
+          throw new InsufficientCreditsError(
+            'No free animatics left. Add credits to keep going.'
+          );
+        }
         const reservationId =
           allowsUnfundedGeneration(stopAt) || freeSketch
             ? undefined
