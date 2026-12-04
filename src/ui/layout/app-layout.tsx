@@ -11,6 +11,7 @@ import { AuthGateProvider } from '@/platform/ui/auth/auth-gate-provider';
 import { UploadRightsGateProvider } from '@/cast/ui/upload-rights-gate';
 import { AddCreditsDialog } from '@/billing/ui/add-credits-dialog';
 import { GlobalBillingGateDialog } from '@/billing/ui/billing-gate-dialog';
+import { FreeAnimaticsDialog } from '@/billing/ui/free-animatics-dialog';
 import { AppSidebar } from './app-sidebar';
 import { AutoTopUpFailedBanner } from './auto-top-up-failed-banner';
 import { Breadcrumbs } from './breadcrumbs';
@@ -127,6 +128,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
             <AppSidebar />
             <AddCreditsDialog />
             <GlobalBillingGateDialog />
+            <FreeAnimaticsDialog />
             <SidebarInset className="min-w-0 min-h-0">
               <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
                 <SidebarTrigger className="-ml-1" />

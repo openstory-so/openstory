@@ -12,7 +12,7 @@ export const describeUploadFn = createServerFn({ method: 'POST' })
     zodValidator(
       z.object({
         url: mediaUrlSchema,
-        filename: z.string().min(1),
+        filename: z.string().min(1).max(255),
         subject: z.enum(['character', 'location']),
       })
     )

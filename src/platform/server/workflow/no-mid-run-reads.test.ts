@@ -311,6 +311,21 @@ const ALLOWED_LIVE_READS: Record<string, SanctionedRead[]> = {
       bucket: 'BALANCE',
       why: 'The vision call is billed; the balance is checked in the step that charges it.',
     },
+    {
+      read: 'apiKeys.hasUsableKey',
+      bucket: 'BILLING-GUARD',
+      why: 'Whether the organization is unfunded, so a still may use a free call (#2390).',
+    },
+    {
+      read: 'billing.getAvailable',
+      bucket: 'BALANCE',
+      why: 'Whether the organization is unfunded, in the step that claims the free call (#2390).',
+    },
+    {
+      read: 'billing.getBillingSettings',
+      bucket: 'BILLING-GUARD',
+      why: 'Working auto top-up counts as funds, so it ends the free calls (#2390).',
+    },
   ],
   'element-vision-workflow.ts': [
     {

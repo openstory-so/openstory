@@ -18,8 +18,15 @@ function scopedDbWithLedger(rows: never[]) {
     compliance: {
       attestations: { listForSubject: vi.fn(() => Promise.resolve(rows)) },
     },
-    apiKeys: { resolveLlmKey: vi.fn() },
-    billing: { hasEnoughCredits: vi.fn(), deductCredits: vi.fn() },
+    apiKeys: { resolveLlmKey: vi.fn(), hasUsableKey: vi.fn() },
+    billing: {
+      hasEnoughCredits: vi.fn(),
+      getAvailable: vi.fn(),
+      getBillingSettings: vi.fn(),
+      deductCredits: vi.fn(),
+      claimFreeVision: vi.fn(),
+      releaseFreeVision: vi.fn(),
+    },
   };
 }
 

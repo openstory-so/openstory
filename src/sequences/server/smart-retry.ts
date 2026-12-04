@@ -71,6 +71,7 @@ import type {
   Shot,
 } from '@/platform/server/db/schema';
 import { analyzeFailures } from '@/sequences/failure-analysis';
+import { FREE_IMAGE_MODEL, isFreeSketchRetry } from '@/billing/free-sketch';
 import { flagsFromStopAt, resolveStopAt } from '@/sequences/pipeline';
 import {
   motionPromptFromVersion,
@@ -176,6 +177,11 @@ export async function executeSmartRetry(
 ) {
   const { sequence, user, organizationId } = context;
   const { dryRun = false, runKey } = options;
+  // A failed free sketch retries free up to dialogue (#2390).
+  const freeRetry = isFreeSketchRetry(
+    sequence,
+    resolveStopAt({ generationStopAt: sequence.generationStopAt })
+  );
   // Not `options.onLaunched?.(trigger())`: an absent callback would skip the trigger.
   const launched = async (workflowRunId: string) => {
     await options.onLaunched?.(workflowRunId);
@@ -340,16 +346,18 @@ export async function executeSmartRetry(
       planned: {
         ...planned,
         retryType: 'full' as const,
-        estimateMicros: fullCost,
+        estimateMicros: freeRetry ? ZERO_MICROS : fullCost,
       },
       creditProviders,
     };
     if (dryRun) return fullResult;
-    const reservationId = await reserveRunCredits(context.scopedDb, fullCost, {
-      providers: creditProviders,
-      errorMessage: 'Insufficient credits to retry storyboard',
-      sequenceId: sequence.id,
-    });
+    const reservationId = freeRetry
+      ? undefined
+      : await reserveRunCredits(context.scopedDb, fullCost, {
+          providers: creditProviders,
+          errorMessage: 'Insufficient credits to retry storyboard',
+          sequenceId: sequence.id,
+        });
 
     // Owns the generation mutex, the 'processing' status write, and the
     // run-id persistence (#839).
@@ -468,6 +476,8 @@ export async function executeSmartRetry(
       );
 
       const imageModel = imageModelFor(shot);
+      // Free only on the free model: a shot may resolve to a paid one.
+      const imageFree = freeRetry && imageModel === FREE_IMAGE_MODEL;
       const imageCost = gateEstimate(
         estimateImageCost(imageModel, sequence.aspectRatio, 1, {
           pricing,
@@ -476,13 +486,16 @@ export async function executeSmartRetry(
         { model: imageModel, operation: 'smart-retry:image' }
       );
       planned.images.push({ shotId: shot.id, model: imageModel });
-      planned.estimateMicros = addMicros(planned.estimateMicros, imageCost);
+      planned.estimateMicros = addMicros(
+        planned.estimateMicros,
+        imageFree ? ZERO_MICROS : imageCost
+      );
       if (dryRun) {
         triggeredImages++;
         continue;
       }
       const reservationId =
-        imageCost > 0
+        imageCost > 0 && !imageFree
           ? await reserveRunCredits(context.scopedDb, imageCost, {
               providers: ['fal'],
               errorMessage: 'Insufficient credits to retry failed items',

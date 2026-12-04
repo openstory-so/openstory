@@ -21,11 +21,11 @@
  */
 
 import { keyOwner } from '@/platform/server/storage/buckets';
+import type { VisionBillingDb } from '@/billing/server/free-vision';
 import type { Likeness } from '@/cast/likeness';
 import {
   analyzeTalentClipForOrganization,
   analyzeTalentMediaForOrganization,
-  type VisionBillingDb,
 } from '@/cast/server/talent/analyze-talent-media';
 import type { TalentVisionResult } from '@/cast/server/talent-vision';
 import type { TalentSubjectKind } from '@/cast/subject-kind';

@@ -5,19 +5,20 @@
  * described.
  */
 
-import { reportMissingBillingCost } from '@/billing/billing-observability';
-import { estimateLLMCost } from '@/billing/cost-estimation';
+import {
+  runBilledVision,
+  type VisionBillingDb,
+} from '@/billing/server/free-vision';
 import {
   requireCheckable,
   requireUploadRights,
 } from '@/cast/server/upload-rights';
 import { DEFAULT_VISION_MODEL } from '@/models/models.config';
 import { callLLMStream, llmCostFromUsage } from '@/models/server/llm-client';
-import { InsufficientCreditsError } from '@/platform/errors';
+import type { ResolvedLlmKey } from '@/models/server/db/api-keys';
 import { generateId } from '@/platform/id';
 import type { ScopedDb } from '@/platform/server/db/scoped';
 import type { UploadRightsReader } from '@/cast/server/upload-rights';
-import type { VisionBillingDb } from '@/cast/server/talent/analyze-talent-media';
 import { toVisionImageSource } from '@/platform/server/storage/external-url';
 import { z } from 'zod';
 
@@ -51,15 +52,27 @@ export async function describeUpload(opts: {
   await requireUploadRights(scopedDb, [opts.url]);
 
   const llmKey = await scopedDb.apiKeys.resolveLlmKey(DEFAULT_VISION_MODEL);
-  if (
-    llmKey.source !== 'organization' &&
-    !(await scopedDb.billing.hasEnoughCredits(estimateLLMCost(1)))
-  ) {
-    throw new InsufficientCreditsError(
-      'Insufficient credits to describe the image'
-    );
-  }
+  const result = await runBilledVision(scopedDb, {
+    llmKey,
+    media: 'still',
+    label: 'Upload description',
+    source: 'describe-upload',
+    // Every call is a model call: one charge each, never keyed by URL.
+    idempotencyKey: `describe-upload:${generateId()}`,
+    metadata: { subject: opts.subject },
+    run: () => describe(opts, llmKey),
+  });
+  return {
+    description: result.description,
+    isCharacterSheet: result.isCharacterSheet,
+  };
+}
 
+async function describe(
+  opts: Parameters<typeof describeUpload>[0],
+  llmKey: ResolvedLlmKey
+) {
+  const { scopedDb } = opts;
   let parsed: z.infer<typeof responseSchema> | undefined;
   let usage;
   let model = DEFAULT_VISION_MODEL;
@@ -98,22 +111,11 @@ export async function describeUpload(opts: {
   const isCharacterSheet =
     opts.subject === 'character' ? parsed.isCharacterSheet : null;
 
-  if (llmKey.source !== 'organization') {
-    const costMicros = llmCostFromUsage(usage, model, via);
-    if (costMicros > 0) {
-      await scopedDb.billing.deductCredits(costMicros, {
-        description: `Upload description (${model})`,
-        metadata: { model, subject: opts.subject },
-        // Every call is a model call: one charge each, never keyed by URL.
-        idempotencyKey: `describe-upload:${generateId()}`,
-      });
-    } else {
-      reportMissingBillingCost({
-        source: 'describe-upload',
-        modelId: model,
-        metadata: { subject: opts.subject },
-      });
-    }
-  }
-  return { description, isCharacterSheet };
+  return {
+    description,
+    isCharacterSheet,
+    model,
+    costMicros: llmCostFromUsage(usage, model, via),
+    usedOwnKey: llmKey.source === 'organization',
+  };
 }
