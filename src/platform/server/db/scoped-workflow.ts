@@ -158,10 +158,17 @@ type WorkflowLiveReads = Pick<ScopedDb, 'organizationId' | 'userId'> & {
    * .claimSlot`, a write, and needs no hatch.
    */
   bytePlusAssets: Pick<ScopedDb['bytePlusAssets'], 'getAdmission'>;
-  /** Balance at charge time (and the top-up it triggers) — the point is that it moved. */
+  /**
+   * Balance at charge time (and the top-up it triggers) — the point is that it
+   * moved. `getAvailable` / `getBillingSettings`: is the organization unfunded (#2390).
+   */
   billing: Pick<
     ScopedDb['billing'],
-    'hasEnoughCredits' | 'checkAutoTopUp' | 'getBalance'
+    | 'hasEnoughCredits'
+    | 'checkAutoTopUp'
+    | 'getBalance'
+    | 'getAvailable'
+    | 'getBillingSettings'
   >;
   /**
    * `getVoice`: the pending-promote pointer at Voice Design persist (#1715) —

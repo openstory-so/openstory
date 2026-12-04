@@ -1,0 +1,1 @@
+ALTER TABLE `organization_billing_settings` ADD `free_vision_used` integer DEFAULT 0 NOT NULL;
