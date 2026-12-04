@@ -63,9 +63,10 @@ before a sequence exists, and characters and locations belong to the
 organization. It does not depend on a free slot, so the third sketch can still
 be added to, and an upload made elsewhere (Studio) spends the same ten.
 
-A free call reports `billing_skipped_deduction` and never calls
-`deductCredits`, which would take the balance below zero and leave the first
-top-up paying it off.
+`runBilledVision` decides; it never charges. The key's text meter charges
+the call (`forCall`, labelled `<label> (model)`, #2437), and a free call runs
+with `whenShort: 'run free'`, so it takes only what the balance can hold:
+nothing, never below zero, so the first top-up never pays it off.
 
 ## Downloads
 

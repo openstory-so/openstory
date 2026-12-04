@@ -1224,7 +1224,10 @@ free'`, so the call's own hold decides: a request the balance cannot hold
 (on the card route) runs free, and on the direct route it is charged only
 what `tryDeductCredits` can take. Never refused, never a negative balance,
 and there is no separate pre-check whose amount could disagree with the
-hold. This is the only `allowUnfunded` caller. The other `prepareBilling` callers (`ai.fn`:
+hold. This is the only `allowUnfunded` caller. A free still-vision call
+(#2390) runs on the same policy: `runBilledVision` claims the free call or
+refuses, then hands the call a `forCall` key with `whenShort: 'run free'`; a
+paid one keeps `refuse`, so the meter is its only charge. The other `prepareBilling` callers (`ai.fn`:
 prompt shortening, scene duration estimate, style recommendation) refuse
 with `InsufficientCreditsError` as before.
 

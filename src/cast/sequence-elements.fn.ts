@@ -6,6 +6,7 @@ import {
   ELEMENT_VISION_MODEL,
 } from '@/cast/server/element-vision';
 import { runBilledVision } from '@/billing/server/free-vision';
+import type { TextModel } from '@/models/models';
 import { generateId } from '@/platform/id';
 import { ulidSchema } from '@/platform/server/schemas/id.schemas';
 import {
@@ -102,21 +103,20 @@ export const analyzeDraftElementFn = createServerFn({ method: 'POST' })
   )
   .handler(async ({ context, data }) => {
     const { scopedDb } = context;
-    const llmKeyInfo =
-      await scopedDb.apiKeys.resolveLlmKey(ELEMENT_VISION_MODEL);
+    const resolveLlmKey = (model: TextModel) =>
+      scopedDb.apiKeys.resolveLlmKey(model);
     const result = await runBilledVision(scopedDb, {
-      llmKey: llmKeyInfo,
+      llmKey: await resolveLlmKey(ELEMENT_VISION_MODEL),
+      resolveLlmKey,
       media: 'still',
       label: 'Element vision',
-      source: 'draft-element-vision',
-      idempotencyKey: `draft-vision:${data.publicUrl}`,
-      metadata: { draft: true, publicUrl: data.publicUrl },
-      run: () =>
+      // Charged once per upload URL: a repeat description calls the provider again unbilled (#2439).
+      chargeKey: `draft-vision:${data.publicUrl}`,
+      run: (keys) =>
         describeElementImage({
           imageUrl: data.publicUrl,
           filename: data.filename,
-          llmKey: llmKeyInfo,
-          resolveLlmKey: (model) => scopedDb.apiKeys.resolveLlmKey(model),
+          ...keys,
           observability: {
             userId: context.user.id,
             tags: ['vision', 'draft'],
