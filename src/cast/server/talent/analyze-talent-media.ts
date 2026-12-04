@@ -19,6 +19,7 @@ import {
   geminiUnavailableError,
   refuseGeminiOffRegion,
 } from '@/models/google-region';
+import type { TextModel } from '@/models/models';
 import type { ResolvedLlmKey } from '@/models/server/db/api-keys';
 import {
   deleteGeminiFile,
@@ -39,23 +40,21 @@ export type AnalyzeTalentMediaForOrganizationInput = {
 export async function analyzeTalentMediaForOrganization(
   input: AnalyzeTalentMediaForOrganizationInput
 ): Promise<TalentVisionResult> {
-  const llmKeyInfo =
-    await input.scopedDb.apiKeys.resolveLlmKey(TALENT_VISION_MODEL);
+  const resolveLlmKey = (model: TextModel) =>
+    input.scopedDb.apiKeys.resolveLlmKey(model);
   return runBilledVision(input.scopedDb, {
-    llmKey: llmKeyInfo,
+    llmKey: await resolveLlmKey(TALENT_VISION_MODEL),
+    // The region fallback swaps the model; re-resolve so the retry's via is
+    // one that carries it (#1259).
+    resolveLlmKey,
     media: 'still',
     label: 'Talent vision',
-    source: 'talent-vision',
-    idempotencyKey: input.idempotencyKey,
-    metadata: { imageCount: input.imageUrls.length },
-    run: () =>
+    chargeKey: input.idempotencyKey,
+    run: (keys) =>
       analyzeTalentMedia({
         imageUrls: input.imageUrls,
         filenames: input.filenames,
-        llmKey: llmKeyInfo,
-        // The region fallback swaps the model; re-resolve so the retry's via is
-        // one that carries it (#1259).
-        resolveLlmKey: (model) => input.scopedDb.apiKeys.resolveLlmKey(model),
+        ...keys,
         observability: {
           userId: input.userId,
           tags: ['vision', 'likeness'],
@@ -85,14 +84,14 @@ export async function analyzeTalentClipForOrganization(input: {
   }
   return runBilledVision(input.scopedDb, {
     llmKey,
+    // A clip is never re-resolved: off-region it is refused, never judged by another model.
+    resolveLlmKey: (model) => input.scopedDb.apiKeys.resolveLlmKey(model),
     media: 'clip',
     label: 'Talent vision',
-    source: 'talent-vision',
-    idempotencyKey: input.idempotencyKey,
-    metadata: { imageCount: 1 },
-    run: () =>
+    chargeKey: input.idempotencyKey,
+    run: (keys) =>
       refuseGeminiOffRegion('talent clip check', () =>
-        checkUploadedClip(input, llmKey)
+        checkUploadedClip(input, keys.llmKey)
       ),
   });
 }

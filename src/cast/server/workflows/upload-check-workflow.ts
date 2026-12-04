@@ -31,7 +31,6 @@ function likenessCheckDb(scopedDb: WorkflowScopedDb): LikenessCheckDb {
         scopedDb.liveRead.billing.hasEnoughCredits(amount),
       getAvailable: () => scopedDb.liveRead.billing.getAvailable(),
       getBillingSettings: () => scopedDb.liveRead.billing.getBillingSettings(),
-      deductCredits: (...args) => scopedDb.billing.deductCredits(...args),
       claimFreeVision: (limit) => scopedDb.billing.claimFreeVision(limit),
       releaseFreeVision: () => scopedDb.billing.releaseFreeVision(),
     },

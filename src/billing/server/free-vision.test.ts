@@ -4,10 +4,17 @@ import { micros } from '@/billing/money';
 import { createBillingMethods } from '@/billing/server/db/billing';
 import { createApiKeysReadMethods } from '@/models/server/db/api-keys';
 import type { ResolvedLlmKey } from '@/models/server/db/api-keys';
+import { OWN_KEY } from '@/models/server/create-adapter';
+import { openstoryText } from '@/gateway/server/text';
+import { DEFAULT_VISION_MODEL } from '@/models/models.config';
+import type { TextModel } from '@/models/models';
+import { EventType, type AnyTextAdapter } from '@tanstack/ai';
+import { resolveDebugOption } from '@tanstack/ai/adapter-internals';
+import { eq } from 'drizzle-orm';
 import { InsufficientCreditsError } from '@/platform/errors';
 import { generateId } from '@/platform/id';
 import type { Database } from '@/platform/server/db/client';
-import { organization, user } from '@/platform/server/db/schema';
+import { organization, transactions, user } from '@/platform/server/db/schema';
 import { createTestDb } from '@/platform/server/db/test-d1';
 import { runBilledVision } from './free-vision';
 
@@ -40,35 +47,110 @@ async function newOrganization() {
 
 type Org = Awaited<ReturnType<typeof newOrganization>>;
 
-const COST = micros(5_000);
+// Direct route: the provider's reported cost, $0.0015.
+const COST = 1500;
+
+/** A platform key whose meter charges this organization, as a request's does. */
+const platformKey = (org: Org): ResolvedLlmKey => ({
+  key: 'k',
+  via: 'openrouter',
+  source: 'platform',
+  meter: {
+    via: 'openrouter',
+    card: null,
+    organizationId: org.organizationId,
+    billing: org.billing,
+    run: null,
+    oauthClientId: null,
+    chargeKey: null,
+    whenShort: 'refuse',
+    describe: null,
+    resolve: () => Promise.reject(new Error('no re-run')),
+  },
+});
+const ownKey: ResolvedLlmKey = {
+  key: 'k',
+  via: 'openrouter',
+  source: 'organization',
+  meter: OWN_KEY,
+};
+
+function fakeAdapter(): AnyTextAdapter {
+  return {
+    kind: 'text',
+    name: 'fake',
+    model: 'vendor/model',
+    '~types': {
+      providerOptions: {},
+      inputModalities: ['text'],
+      messageMetadataByModality: {},
+      toolCapabilities: {},
+      toolCallMetadata: {},
+      systemPromptMetadata: {},
+    },
+    async *chatStream() {
+      yield {
+        type: EventType.RUN_STARTED,
+        runId: 'r',
+        threadId: 't',
+        timestamp: 0,
+      };
+      yield {
+        type: EventType.RUN_FINISHED,
+        runId: 'r',
+        threadId: 't',
+        timestamp: 0,
+        finishReason: 'stop',
+        usage: {
+          promptTokens: 10,
+          completionTokens: 10,
+          totalTokens: 20,
+          cost: COST / 1e6,
+        },
+      };
+    },
+    structuredOutput: () => Promise.reject(new Error('unused')),
+  };
+}
+
+/** The vision call itself: one provider call on whatever key it is handed. */
+async function answer(llmKey: ResolvedLlmKey) {
+  const inner = fakeAdapter();
+  const adapter =
+    'uncharged' in llmKey.meter
+      ? inner
+      : openstoryText(inner, llmKey.meter, 'vendor/model');
+  for await (const _ of adapter.chatStream({
+    model: 'vendor/model',
+    messages: [{ role: 'user', content: 'hi' }],
+    modelOptions: { maxTokens: 100 },
+    threadId: 't',
+    logger: resolveDebugOption(false),
+  })) {
+    // drain
+  }
+  return 'described';
+}
 
 function call(
   org: Org,
   opts: {
     media?: 'still' | 'clip';
-    source?: ResolvedLlmKey['source'];
-    run?: () => Promise<{
-      costMicros: typeof COST;
-      usedOwnKey: boolean;
-      model: string;
-    }>;
+    llmKey?: ResolvedLlmKey;
+    resolveLlmKey?: () => Promise<ResolvedLlmKey>;
+    run?: (keys: {
+      llmKey: ResolvedLlmKey;
+      resolveLlmKey: (model: TextModel) => Promise<ResolvedLlmKey>;
+    }) => Promise<string>;
   } = {}
 ) {
-  const source = opts.source ?? 'platform';
   return runBilledVision(org, {
-    llmKey: { key: 'k', source, via: 'openrouter' },
+    llmKey: opts.llmKey ?? platformKey(org),
+    resolveLlmKey: opts.resolveLlmKey ?? (async () => platformKey(org)),
     media: opts.media ?? 'still',
     label: 'Talent vision',
-    source: 'talent-vision',
-    idempotencyKey: generateId(),
-    metadata: {},
-    run:
-      opts.run ??
-      (async () => ({
-        costMicros: COST,
-        usedOwnKey: source === 'organization',
-        model: 'm',
-      })),
+    chargeKey: generateId(),
+    run: opts.run ?? ((keys) => answer(keys.llmKey)),
   });
 }
 
@@ -114,7 +196,7 @@ describe('runBilledVision (#2390)', () => {
     expect(await used(org)).toBe(0);
   });
 
-  it('charges a funded organization', async () => {
+  it('charges a funded organization once, through the meter, with the label', async () => {
     const org = await newOrganization();
     await org.billing.addCredits(micros(1_000_000), {
       idempotencyKey: generateId(),
@@ -122,12 +204,31 @@ describe('runBilledVision (#2390)', () => {
     await call(org);
     expect(await org.billing.getBalance()).toBe(1_000_000 - COST);
     expect(await used(org)).toBe(0);
+    const rows = await db
+      .select({ description: transactions.description })
+      .from(transactions)
+      .where(eq(transactions.organizationId, org.organizationId));
+    expect(rows.map((r) => r.description)).toContain(
+      'Talent vision (vendor/model)'
+    );
   });
 
   it('neither charges nor counts a call on the organization key', async () => {
     const org = await newOrganization();
-    await call(org, { source: 'organization' });
+    await call(org, { llmKey: ownKey });
     expect(await org.billing.getBalance()).toBe(0);
     expect(await used(org)).toBe(0);
+  });
+
+  it('gives the free call back when the re-run lands on the organization key', async () => {
+    const org = await newOrganization();
+    await call(org, {
+      resolveLlmKey: async () => ownKey,
+      // The region fallback re-resolves and answers on the new key.
+      run: async (keys) =>
+        answer(await keys.resolveLlmKey(DEFAULT_VISION_MODEL)),
+    });
+    expect(await used(org)).toBe(0);
+    expect(await org.billing.getBalance()).toBe(0);
   });
 });
