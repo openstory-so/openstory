@@ -100,11 +100,11 @@ export function FreeAnimaticsDialog() {
 }
 
 const CONFETTI_TONES = [
-  'bg-emerald-400',
-  'bg-emerald-600',
-  'bg-amber-400',
-  'bg-sky-400',
-  'bg-pink-400',
+  'bg-chart-1',
+  'bg-chart-2',
+  'bg-chart-3',
+  'bg-chart-4',
+  'bg-chart-5',
 ];
 
 // Fixed spread, not Math.random: the same burst on server and client.
@@ -131,10 +131,10 @@ function GiftHeader({
   description: string;
 }) {
   return (
-    <div className="relative overflow-hidden border-b bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-transparent px-6 pb-6 pt-8">
+    <div className="relative overflow-hidden border-b bg-gradient-to-br from-primary/20 via-primary/10 to-transparent px-6 pb-6 pt-8">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-emerald-500/15 blur-2xl"
+        className="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-primary/15 blur-2xl"
       />
       <div
         aria-hidden
@@ -155,14 +155,14 @@ function GiftHeader({
         ))}
       </div>
       <div className="relative flex flex-col items-center gap-3 text-center">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm ring-4 ring-emerald-500/15">
+        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm ring-4 ring-primary/15">
           <Gift className="size-6" aria-hidden />
         </div>
-        <p className="text-xs font-medium uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+        <p className="text-xs font-medium uppercase tracking-widest text-primary">
           Welcome gift
         </p>
         <DialogHeader className="items-center gap-1.5 sm:text-center">
-          <DialogTitle className="font-heading text-3xl font-bold tracking-tight text-emerald-600 animate-[gift-pop_500ms_ease-out_150ms_both] dark:text-emerald-400 sm:text-4xl">
+          <DialogTitle className="font-heading text-3xl font-bold tracking-tight text-primary animate-[gift-pop_500ms_ease-out_150ms_both] sm:text-4xl">
             {title}
           </DialogTitle>
           <DialogDescription className="max-w-xs text-sm leading-relaxed">

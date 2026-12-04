@@ -112,7 +112,7 @@ export const createSequences = createServerOnlyFn(
         generateStartFrames: data.generateStartFrames ?? false,
         script: data.script,
       });
-      if (refusal) throw new ValidationError(refusal);
+      if (refusal) throw new InsufficientCreditsError(refusal);
     }
     const input: CreateSequenceInput = free
       ? {

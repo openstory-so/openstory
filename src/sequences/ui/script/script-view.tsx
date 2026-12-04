@@ -1956,7 +1956,7 @@ export const ScriptView: FC<{
               </button>
               <span className="hidden text-xs text-muted-foreground sm:block sm:text-right">
                 {freeSketch
-                  ? `Free animatic, ${freeSequencesLeft} of ${FREE_SEQUENCE_LIMIT} left: up to dialogue, ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters`
+                  ? `Free animatic, ${freeSequencesLeft} of ${FREE_SEQUENCE_LIMIT} left: up to dialogue, ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters, on Turbo models`
                   : isEditing
                     ? analysisModels.length === 1
                       ? '1 copy will be created'

@@ -37,6 +37,7 @@ import {
 import { toShotView, type ImageStatus, type ShotView } from '@/shots/shot-view';
 import { estimateImageCost, gateEstimate } from '@/billing/cost-estimation';
 import { ZERO_MICROS } from '@/billing/money';
+import { FREE_ANALYSIS_MODEL, FREE_IMAGE_MODEL } from '@/billing/free-sketch';
 import { asStub } from '@/test/as-stub';
 
 const assertNoActiveStoryboardMock = vi.fn();
@@ -605,6 +606,26 @@ describe('executeSmartRetry — full retry fallback', () => {
       retryType: 'full',
       retriedItems: ['full storyboard'],
     });
+  });
+
+  test('a failed free sketch retries without a hold (#2390)', async () => {
+    resetMocks();
+    const { context } = makeContext(
+      makeSequence({
+        freeSketch: true,
+        generateStartFrames: false,
+        generationStopAt: 'dialogue',
+        analysisModel: FREE_ANALYSIS_MODEL,
+        imageModel: FREE_IMAGE_MODEL,
+      }),
+      []
+    );
+
+    const result = await executeSmartRetry(context);
+
+    expect(reserveRunCreditsMock).not.toHaveBeenCalled();
+    expect(triggerStoryboardMock).toHaveBeenCalledTimes(1);
+    expect(result.planned.estimateMicros).toBe(ZERO_MICROS);
   });
 });
 

@@ -25,7 +25,7 @@ public API, MCP and the assistant:
 
 - stop at dialogue at most, no start frames, script up to 3,000 characters
   (`freeSketchRefusal` in `src/billing/free-sketch.ts`; a run outside these is
-  refused with the reason, not trimmed);
+  refused with the reason as a 402, not trimmed);
 - our models: `FREE_ANALYSIS_MODEL` and `FREE_IMAGE_MODEL` (the Turbo
   defaults), one analysis model only;
 - reference-only, so the stills stage is skipped and the shot image is the
@@ -36,7 +36,9 @@ public API, MCP and the assistant:
   sketch costs us.
 
 `sequences.free_sketch` marks the sequence. Retrying a failed free sketch is
-free up to dialogue. Continue and anything past dialogue go through the usual
+free up to dialogue: `executeSmartRetry` skips the hold for the full and image
+retries (`isFreeSketchRetry`), so the scenes view and MCP `retry_failed_work`
+agree. Continue and anything past dialogue go through the usual
 credit gate: that is where the account is asked to pay.
 
 ## Uploaded images
