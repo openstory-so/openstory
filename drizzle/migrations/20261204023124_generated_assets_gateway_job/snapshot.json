@@ -1,8 +1,8 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "7db2ce05-5654-44de-b5c2-e8c6349195b9",
-  "prevIds": ["2cfe45b1-4d70-4e12-beaf-21a2c96e54b0"],
+  "id": "f21464ac-9569-426b-83ab-09c52dfed7a5",
+  "prevIds": ["05bdd213-c001-44ec-9a6c-42044674c04b"],
   "ddl": [
     {
       "name": "account",
@@ -6624,6 +6624,26 @@
       "type": "integer",
       "notNull": true,
       "autoincrement": false,
+      "default": "0",
+      "generated": null,
+      "name": "free_sequences_used",
+      "entityType": "columns",
+      "table": "organization_billing_settings"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "0",
+      "generated": null,
+      "name": "free_vision_used",
+      "entityType": "columns",
+      "table": "organization_billing_settings"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
       "default": null,
       "generated": null,
       "name": "updated_at",
@@ -8347,6 +8367,16 @@
       "default": "false",
       "generated": null,
       "name": "draft_motion",
+      "entityType": "columns",
+      "table": "sequences"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "name": "free_sketch",
       "entityType": "columns",
       "table": "sequences"
     },
