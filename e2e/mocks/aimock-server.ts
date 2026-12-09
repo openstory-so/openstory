@@ -356,7 +356,21 @@ function tolerantUserMessageRegex(userMessage: string): RegExp {
 const FIXTURE_MODEL_ALIASES: Record<string, RegExp> = {
   'anthropic/claude-opus-5':
     /^(anthropic\/claude-(opus-5(?:\.5)?|fable-5)|openai\/gpt-6-luna)$/,
+  // Storyboard sketches moved to Nano Banana 3 (#2465). The recorded 2.1
+  // fixtures are replay stubs, so they also answer for 3.
+  'google/nano-banana-2.1': /^google\/nano-banana-(2\.1|3)$/,
 };
+
+function aliasFixtureModels(fixtures: Fixture[]): Fixture[] {
+  if (E2E_RECORDING) return fixtures;
+  for (const fixture of fixtures) {
+    const model = fixture.match.model;
+    if (typeof model === 'string' && FIXTURE_MODEL_ALIASES[model]) {
+      fixture.match.model = FIXTURE_MODEL_ALIASES[model];
+    }
+  }
+  return fixtures;
+}
 
 function tolerateRuntimeIds(fixtures: Fixture[]): Fixture[] {
   for (const fixture of fixtures) {
@@ -364,16 +378,8 @@ function tolerateRuntimeIds(fixtures: Fixture[]): Fixture[] {
     if (typeof message === 'string') {
       fixture.match.userMessage = tolerantUserMessageRegex(message);
     }
-    const model = fixture.match.model;
-    if (
-      !E2E_RECORDING &&
-      typeof model === 'string' &&
-      FIXTURE_MODEL_ALIASES[model]
-    ) {
-      fixture.match.model = FIXTURE_MODEL_ALIASES[model];
-    }
   }
-  return fixtures;
+  return aliasFixtureModels(fixtures);
 }
 
 /**
@@ -584,12 +590,15 @@ export async function startAimockServer(): Promise<string> {
   patchFixturesArray(mockServer.getFixtures() as Fixture[]);
 
   // fal.ai fixtures: aimock's built-in /fal/* dispatcher matches against the
-  // same fixture pool. Loaded raw — no ULID tolerance or fingerprint stamping
-  // (those are OpenRouter-shaped concerns). When recording, `handleFal`
-  // auto-derives `providers.fal = https://${x-fal-target-host}`, so no extra
+  // same fixture pool. Loaded raw apart from the model alias — no ULID
+  // tolerance or fingerprint stamping (those are OpenRouter-shaped concerns).
+  // When recording, `handleFal` auto-derives
+  // `providers.fal = https://${x-fal-target-host}`, so no extra
   // record-providers entry is needed.
   if (existsSync(FAL_FIXTURE_DIR)) {
-    mockServer.addFixtures(loadFixturesRecursive(FAL_FIXTURE_DIR));
+    mockServer.addFixtures(
+      aliasFixtureModels(loadFixturesRecursive(FAL_FIXTURE_DIR))
+    );
   }
 
   // Native ElevenLabs TTS (`POST /v1/text-to-speech/{voice_id}`), Music

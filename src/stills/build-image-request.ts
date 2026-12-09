@@ -90,6 +90,8 @@ function imageSizeToAspectRatio(imageSize: ImageSize): AspectRatioValue {
 const IMAGE_RESOLUTION: Partial<
   Record<TextToImageModel, { tokens: string[] } | { pixels: PixelBounds }>
 > = {
+  // 3 also serves 8K. The picker stops at 4K (`Resolution` has no 8K).
+  nano_banana_3: { tokens: ['1K', '2K', '4K'] },
   nano_banana_2_1: { tokens: ['1K', '2K', '4K'] },
   nano_banana_2: { tokens: ['0.5K', '1K', '2K', '4K'] },
   nano_banana_pro: { tokens: ['1K', '2K', '4K'] },
@@ -117,11 +119,15 @@ const IMAGE_RESOLUTION: Partial<
 const GEMINI_IMAGE_RESOLUTIONS = ['1K', '2K', '4K'] as const;
 
 /**
- * Nano Banana 2.1 thinks at `medium` unless told otherwise, which costs
- * latency and thinking tokens (#2063). fal's enum is minimal | medium | high
- * (no `low`), so both vias send minimal to stay identical.
+ * Nano Banana 2.1 and 3 think at `medium` unless told otherwise, which costs
+ * latency and thinking tokens (#2063, #2465). fal's enum is minimal | medium |
+ * high (no `low`), so both vias send minimal to stay identical.
  */
-const NANO_BANANA_2_1_THINKING = 'minimal';
+const NANO_BANANA_MINIMAL_THINKING = 'minimal';
+
+function sendsMinimalThinking(model: TextToImageModel): boolean {
+  return model === 'nano_banana_2_1' || model === 'nano_banana_3';
+}
 
 /**
  * The model's own spelling of the requested tier, or undefined when it takes
@@ -318,6 +324,7 @@ function buildFalModelOptions(
       };
 
     case 'nano_banana_pro':
+    case 'nano_banana_3':
     case 'nano_banana_2_1':
     case 'nano_banana_2':
     case 'nano_banana_2_lite':
@@ -326,14 +333,14 @@ function buildFalModelOptions(
           params.imageSize ?? DEFAULT_IMAGE_SIZE
         ),
         // Lite is fixed 1K — the schema has no `resolution` field and 2K/4K
-        // would 422. Pro/2 keep the existing default.
+        // would 422. Pro/2/3 keep the existing default.
         ...(params.model !== 'nano_banana_2_lite' && {
           resolution:
             resolveImageResolutionToken(params.model, params.resolution) ??
             '2K',
         }),
-        ...(params.model === 'nano_banana_2_1' && {
-          thinking_level: NANO_BANANA_2_1_THINKING,
+        ...(sendsMinimalThinking(params.model) && {
+          thinking_level: NANO_BANANA_MINIMAL_THINKING,
         }),
         safety_tolerance: '6',
         ...(params.numImages !== undefined && { num_images: params.numImages }),
@@ -462,7 +469,7 @@ export type GeminiImageRequest = {
   resolution: GeminiImageResolution;
   numImages: number;
   referenceImageUrls: string[];
-  /** Nano Banana 2.1 only; see {@link NANO_BANANA_2_1_THINKING}. */
+  /** Nano Banana 2.1 and 3; see {@link NANO_BANANA_MINIMAL_THINKING}. */
   minimalThinking: boolean;
 };
 
@@ -506,7 +513,7 @@ export function buildGeminiImageRequest(
       params.model,
       params.referenceImageUrls ?? []
     ),
-    minimalThinking: params.model === 'nano_banana_2_1',
+    minimalThinking: sendsMinimalThinking(params.model),
   };
 }
 
