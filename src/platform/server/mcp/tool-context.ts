@@ -417,6 +417,25 @@ function toolTitle(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/**
+ * The zod schema's JSON Schema with a pass-through validator: `@tanstack/ai-mcp`
+ * parses input before the tool runs, which would refuse a scalar sent as a
+ * string before `coerceScalars` and drop the `VALIDATION_ERROR` envelope, so
+ * `runTool` stays the only parse.
+ */
+function advertisedInput<I extends z.ZodObject>(schema: I) {
+  const zodStandard = schema['~standard'];
+  return {
+    '~standard': {
+      version: 1,
+      vendor: 'openstory',
+      validate: (value: unknown) => ({ value }),
+      jsonSchema: zodStandard.jsonSchema,
+      types: undefined,
+    },
+  } as const;
+}
+
 /** One `openstory.*` tool as a `toolDefinition().server()`. */
 export function openstoryTool<I extends z.ZodObject, O extends z.ZodObject>(
   spec: ToolSpec<I, O>
@@ -435,7 +454,7 @@ export function openstoryTool<I extends z.ZodObject, O extends z.ZodObject>(
   return toolDefinition({
     name: `openstory.${spec.name}` as const,
     description: spec.description,
-    inputSchema: spec.inputSchema,
+    inputSchema: advertisedInput(spec.inputSchema),
     outputSchema: spec.outputSchema,
     metadata: { title: toolTitle(spec.name), annotations: spec.annotations },
   }).server<OpenStoryToolContext>(
