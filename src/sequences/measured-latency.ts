@@ -77,6 +77,8 @@ export const IMAGE_WALL_CLOCK = {
   // No production samples yet. Native Gemini, 1K, minimal thinking measured
   // 11.1s median vs v2's 12.6s on 2026-10-25 (3 runs each), so v2 is a fair proxy.
   nano_banana_2_1: { p50: 32, p90: 50, n: 0, proxy: 'nano_banana_2' },
+  // No samples yet. Same 1K price and minimal thinking as 2.1.
+  nano_banana_3: { p50: 32, p90: 50, n: 0, proxy: 'nano_banana_2_1' },
   grok_imagine_image: { p50: 34, p90: 48, n: 103 },
   hunyuan_image_v3: { p50: 133, p90: 169, n: 58 },
   nano_banana_pro: { p50: 49, p90: 77, n: 48 },

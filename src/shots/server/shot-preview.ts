@@ -38,7 +38,7 @@ import type { ShotEditContext } from './shot-context';
 
 const logger = getLogger(['openstory', 'shots', 'shot-preview']);
 
-/** 720p is Nano Banana 2.1's 1K. The model's own default is 2K. */
+/** 720p is Nano Banana 3's 1K. The model's own default is 2K. */
 const SHOT_PREVIEW_RESOLUTION: Resolution = '720p';
 
 type PreviewTarget = {

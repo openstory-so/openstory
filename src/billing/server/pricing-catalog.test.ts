@@ -27,7 +27,7 @@ describe('buildPricingCatalog native vias', () => {
       via: 'xAI',
       price: 'from $0.08 / second',
     });
-    expect(r['Nano Banana 2.1']).toMatchObject({
+    expect(r['Nano Banana 3']).toMatchObject({
       via: 'Google',
       price: 'from $0.03 / image',
     });

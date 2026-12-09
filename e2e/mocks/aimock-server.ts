@@ -356,6 +356,9 @@ function tolerantUserMessageRegex(userMessage: string): RegExp {
 const FIXTURE_MODEL_ALIASES: Record<string, RegExp> = {
   'anthropic/claude-opus-5':
     /^(anthropic\/claude-(opus-5(?:\.5)?|fable-5)|openai\/gpt-6-luna)$/,
+  // Storyboard sketches moved to Nano Banana 3 (#2465). The recorded 2.1
+  // fixtures are replay stubs, so they also answer for 3.
+  'google/nano-banana-2.1': /^google\/nano-banana-(2\.1|3)$/,
 };
 
 function tolerateRuntimeIds(fixtures: Fixture[]): Fixture[] {

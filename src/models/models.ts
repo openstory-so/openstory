@@ -221,14 +221,27 @@ export function videoPromptHardLimit(
  * Available models for image generation with rich metadata
  */
 export const IMAGE_MODELS = {
+  nano_banana_3: {
+    id: 'google/nano-banana-3' as const,
+    name: 'Nano Banana 3',
+    vendor: 'Google',
+    license: 'proprietary' as const,
+    qualityRank: 1,
+    description:
+      "Google's latest image model — precise edits, 1K/2K/4K (8K exists, we don't ask)",
+    maxPromptLength: 50000,
+  },
+  // Retired for nano_banana_3 (#2465). Kept on its own endpoints so stored
+  // variants keep naming the model that drew them and old sequences render on.
   nano_banana_2_1: {
     id: 'google/nano-banana-2.1' as const,
     name: 'Nano Banana 2.1',
     vendor: 'Google',
     license: 'proprietary' as const,
     qualityRank: 1,
-    description: "Google's latest fast image generation and editing model",
+    description: "Google's fast image generation and editing model",
     maxPromptLength: 50000,
+    hidden: true,
   },
   // Retired for nano_banana_2_1 (#2063). Kept on its own endpoints so stored
   // variants keep naming the model that drew them and old sequences render on.
@@ -420,7 +433,7 @@ export const PREVIEW_IMAGE_MODEL: TextToImageModel = 'krea_2_turbo';
 
 /** Model that draws a shot's storyboard sketch (#2094, #2379). The trigger
  *  passes the 720p tier, which is this model's 1K. Unset, it draws 2K. */
-export const SHOT_PREVIEW_IMAGE_MODEL: TextToImageModel = 'nano_banana_2_1';
+export const SHOT_PREVIEW_IMAGE_MODEL: TextToImageModel = 'nano_banana_3';
 
 // Helper to get model ID from key
 export function getTextToImageModelId(
@@ -779,6 +792,7 @@ export function safeAudioModel(
  * These endpoints accept image_urls for reference-based generation
  */
 export const EDIT_ENDPOINTS: Partial<Record<TextToImageModel, string>> = {
+  nano_banana_3: 'google/nano-banana-3/edit',
   nano_banana_2_1: 'google/nano-banana-2.1/edit',
   nano_banana_2: 'fal-ai/nano-banana-2/edit',
   // T2I is `google/nano-banana-2-lite`; fal's documented edit sibling drops
