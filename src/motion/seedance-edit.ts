@@ -88,7 +88,7 @@ export function isSeedanceEdit(
   job: SeedanceEditQuestion & { hasInputVideo: boolean; explicitEdit: boolean }
 ): boolean {
   return (
-    job.model === 'seedance_v2_5' &&
+    (job.model === 'seedance_v2_5' || job.model === 'seedance_v2_5_flash') &&
     job.onArk &&
     job.hasInputVideo &&
     (job.explicitEdit || promptRequestsSeedanceEdit(job.prompt ?? ''))

@@ -32,6 +32,18 @@ export const zQueueStatus = z.object({
 });
 
 /**
+ * XAIVideoKeyframe
+ */
+export const zXaiVideoKeyframe = z.object({
+  image_url: z.string().register(z.globalRegistry, {
+    description: 'URL of the image to pin at `timestamp`.'
+  }),
+  timestamp: z.number().register(z.globalRegistry, {
+    description: 'Time in seconds at which the image is pinned. Must be strictly between 0 and the video duration.'
+  })
+});
+
+/**
  * XAIImageToVideoV15Input
  *
  * ``grok-imagine-video-1.5`` image-to-video (no ``aspect_ratio``).
@@ -40,16 +52,6 @@ export const zQueueStatus = z.object({
  * (the standard model remains 480p/720p only).
  */
 export const zGrokImagineVideoV15ImageToVideoInput = z.object({
-  enable_safety_checker: z.boolean().register(z.globalRegistry, {
-    description: 'Authorized callers may set false to request relaxed screening.'
-  }).optional().default(true),
-  image_url: z.union([
-    z.string(),
-    z.string()
-  ]),
-  duration: z.int().gte(1).lte(15).register(z.globalRegistry, {
-    description: 'Video duration in seconds.'
-  }).optional().default(6),
   resolution: z.enum([
     '480p',
     '720p',
@@ -59,7 +61,29 @@ export const zGrokImagineVideoV15ImageToVideoInput = z.object({
   }).optional().default('720p'),
   prompt: z.string().max(4096).register(z.globalRegistry, {
     description: 'Text description of desired changes or motion in the video.'
-  })
+  }),
+  duration: z.int().gte(1).lte(15).register(z.globalRegistry, {
+    description: 'Video duration in seconds.'
+  }).optional().default(6),
+  enable_safety_checker: z.boolean().register(z.globalRegistry, {
+    description: 'Authorized callers may set false to request relaxed screening.'
+  }).optional().default(true),
+  generate_audio: z.union([
+    z.boolean(),
+    z.unknown()
+  ]).optional(),
+  image_url: z.union([
+    z.string(),
+    z.string()
+  ]),
+  keyframes: z.union([
+    z.array(zXaiVideoKeyframe).max(4),
+    z.unknown()
+  ]).optional(),
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional()
 }).register(z.globalRegistry, {
   description: '``grok-imagine-video-1.5`` image-to-video (no ``aspect_ratio``).\n\nWidens ``resolution`` to add the 1080p tier supported by the 1.5 model\n(the standard model remains 480p/720p only).'
 });
@@ -68,6 +92,14 @@ export const zGrokImagineVideoV15ImageToVideoInput = z.object({
  * VideoFile
  */
 export const zVideoFile = z.object({
+  file_name: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  fps: z.union([
+    z.number(),
+    z.unknown()
+  ]).optional(),
   height: z.union([
     z.int(),
     z.unknown()
@@ -76,30 +108,22 @@ export const zVideoFile = z.object({
     z.int(),
     z.unknown()
   ]).optional(),
-  url: z.string().register(z.globalRegistry, {
-    description: 'The URL where the file can be downloaded from.'
-  }),
-  duration: z.union([
-    z.number(),
-    z.unknown()
-  ]).optional(),
-  fps: z.union([
-    z.number(),
-    z.unknown()
-  ]).optional(),
   content_type: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  num_frames: z.union([
+  duration: z.union([
+    z.number(),
+    z.unknown()
+  ]).optional(),
+  url: z.string().register(z.globalRegistry, {
+    description: 'The URL where the file can be downloaded from.'
+  }),
+  width: z.union([
     z.int(),
     z.unknown()
   ]).optional(),
-  file_name: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  width: z.union([
+  num_frames: z.union([
     z.int(),
     z.unknown()
   ]).optional()
@@ -116,17 +140,16 @@ export const zGrokImagineVideoV15ImageToVideoOutput = z.object({
  * Omni12FlashImageToVideoInput
  */
 export const zGeminiOmniFlashV12ImageToVideoInput = z.object({
-  resolution: z.enum([
-    '360p',
-    '720p',
-    '1080p',
-    '4k'
-  ]).register(z.globalRegistry, {
-    description: 'The resolution of the generated video.'
-  }).optional().default('720p'),
+  image_url: z.union([
+    z.string(),
+    z.string()
+  ]),
   aspect_ratio: z.enum(['16:9', '9:16']).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video.'
   }).optional().default('16:9'),
+  prompt: z.string().max(20000).register(z.globalRegistry, {
+    description: 'The text prompt describing how the first image should be animated or interpolated into the optional end image.'
+  }),
   duration: z.int().gte(3).lte(15).register(z.globalRegistry, {
     description: 'The duration of the generated video, in seconds. At most 10 seconds when an end image is provided.'
   }).optional().default(8),
@@ -134,32 +157,33 @@ export const zGeminiOmniFlashV12ImageToVideoInput = z.object({
     z.string(),
     z.unknown()
   ]).optional(),
-  prompt: z.string().max(20000).register(z.globalRegistry, {
-    description: 'The text prompt describing how the first image should be animated or interpolated into the optional end image.'
-  }),
-  image_url: z.union([
-    z.string(),
-    z.string()
-  ])
+  resolution: z.enum([
+    '360p',
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'The resolution of the generated video.'
+  }).optional().default('720p')
 });
 
 /**
  * File
  */
 export const zFile = z.object({
-  file_name: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  content_type: z.union([
-    z.string(),
+  file_size: z.union([
+    z.int(),
     z.unknown()
   ]).optional(),
   url: z.string().register(z.globalRegistry, {
     description: 'The URL where the file can be downloaded from.'
   }),
-  file_size: z.union([
-    z.int(),
+  content_type: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  file_name: z.union([
+    z.string(),
     z.unknown()
   ]).optional()
 });
@@ -182,11 +206,11 @@ export const zKlingVideoV3ProImageToVideoOutput = z.object({
  * KlingV3ComboElementInput
  */
 export const zKlingV3ComboElementInput = z.object({
-  frontal_image_url: z.union([
+  voice_id: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  voice_id: z.union([
+  frontal_image_url: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
@@ -236,18 +260,6 @@ export const zKlingVideoV3ProImageToVideoInput = z.object({
     z.string().max(2500),
     z.unknown()
   ]).optional(),
-  negative_prompt: z.string().max(2500).optional().default('blur, distort, and low quality'),
-  elements: z.union([
-    z.array(zKlingV3ComboElementInput),
-    z.unknown()
-  ]).optional(),
-  multi_prompt: z.union([
-    z.array(zKlingV3MultiPromptElement),
-    z.unknown()
-  ]).optional(),
-  cfg_scale: z.number().gte(0).lte(1).register(z.globalRegistry, {
-    description: '\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        '
-  }).optional().default(0.5),
   duration: z.enum([
     '3',
     '4',
@@ -269,19 +281,31 @@ export const zKlingVideoV3ProImageToVideoInput = z.object({
     z.string(),
     z.unknown()
   ]).optional(),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate native audio for the video. Supports Chinese and English voice output. Other languages are automatically translated to English. For English speech, use lowercase letters; for acronyms or proper nouns, use uppercase.'
-  }).optional().default(true),
-  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
-    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
-  }).optional().default('customize'),
-  enable_safety_checker: z.boolean().register(z.globalRegistry, {
-    description: 'Disabling safety checks requires account authorization; unauthorized requests are always checked.'
-  }).optional().default(true),
+  elements: z.union([
+    z.array(zKlingV3ComboElementInput),
+    z.unknown()
+  ]).optional(),
+  cfg_scale: z.number().gte(0).lte(1).register(z.globalRegistry, {
+    description: '\n            The CFG (Classifier Free Guidance) scale is a measure of how close you want\n            the model to stick to your prompt.\n        '
+  }).optional().default(0.5),
+  negative_prompt: z.string().max(2500).optional().default('blur, distort, and low quality'),
   start_image_url: z.union([
     z.string(),
     z.string()
-  ])
+  ]),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate native audio for the video. Supports Chinese and English voice output. Other languages are automatically translated to English. For English speech, use lowercase letters; for acronyms or proper nouns, use uppercase.'
+  }).optional().default(true),
+  multi_prompt: z.union([
+    z.array(zKlingV3MultiPromptElement),
+    z.unknown()
+  ]).optional(),
+  enable_safety_checker: z.boolean().register(z.globalRegistry, {
+    description: 'Disabling safety checks requires account authorization; unauthorized requests are always checked.'
+  }).optional().default(true),
+  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
+    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
+  }).optional().default('customize')
 });
 
 /**
@@ -313,28 +337,35 @@ export const zV4ImageToVideoInput = z.object({
     z.string().max(26000),
     z.unknown()
   ]).optional(),
-  end_image_url: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  duration: z.int().gte(3).lte(30).register(z.globalRegistry, {
-    description: 'Video duration in seconds (3-30).'
-  }).optional().default(5),
-  multi_prompt: z.union([
-    z.array(zKlingV4Shot).min(1),
-    z.unknown()
-  ]).optional(),
   middle_image_urls: z.union([
     z.array(z.string()).max(8),
     z.unknown()
   ]).optional(),
-  resolution: z.enum(['720p', '1080p']).register(z.globalRegistry, {
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  hdr: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.'
+  }).optional().default(false),
+  duration: z.int().gte(3).lte(30).register(z.globalRegistry, {
+    description: 'Video duration in seconds (3-30).'
+  }).optional().default(5),
+  resolution: z.enum([
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
     description: 'Output resolution.'
   }).optional().default('1080p'),
   start_image_url: z.union([
     z.string(),
     z.string()
-  ])
+  ]),
+  multi_prompt: z.union([
+    z.array(zKlingV4Shot).min(1),
+    z.unknown()
+  ]).optional()
 }).register(z.globalRegistry, {
   description: 'The output aspect ratio follows the input frames.'
 });
@@ -343,33 +374,31 @@ export const zV4ImageToVideoInput = z.object({
  * TurboImageToVideoHailuo03Input
  */
 export const zH3MaxImageToVideoInput = z.object({
-  sync_mode: z.boolean().register(z.globalRegistry, {
-    description: 'Return the generated video as base64 instead of a CDN URL.'
-  }).optional().default(false),
-  seed: z.union([
-    z.int(),
+  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
+    description: 'Text prompt for video generation'
+  }),
+  prompt_expansion_mode: z.string().register(z.globalRegistry, {
+    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
+  }).default('balanced'),
+  image_url: z.union([
+    z.string(),
     z.unknown()
   ]).optional(),
   enable_safety_checker: z.boolean().register(z.globalRegistry, {
     description: 'If set to true, the safety checker will be enabled.'
   }).optional().default(true),
-  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
-    description: 'Text prompt for video generation'
-  }),
   target_audio_url: z.union([
     z.string().min(1).regex(/\S/),
     z.unknown()
   ]).optional(),
-  image_url: z.union([
+  end_image_url: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  prompt_expansion_mode: z.string().register(z.globalRegistry, {
-    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
-  }).default('balanced'),
-  duration: z.number().gte(0.92).lte(15).register(z.globalRegistry, {
-    description: 'Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.'
-  }).optional().default(5),
+  seed: z.union([
+    z.int(),
+    z.unknown()
+  ]).optional(),
   resolution: z.enum([
     '480P',
     '768P',
@@ -377,23 +406,25 @@ export const zH3MaxImageToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The native generation resolution, or 1080P latent refinement from a native 768P source.'
   }).optional().default('768P'),
-  end_image_url: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional()
+  duration: z.number().gte(0.92).lte(15).register(z.globalRegistry, {
+    description: 'Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.'
+  }).optional().default(5),
+  sync_mode: z.boolean().register(z.globalRegistry, {
+    description: 'Return the generated video as base64 instead of a CDN URL.'
+  }).optional().default(false)
 });
 
 /**
  * TurboImageToVideoHailuo03Output
  */
 export const zH3MaxImageToVideoOutput = z.object({
-  timings: z.union([
-    z.record(z.string(), z.number()),
+  expanded_prompt: z.union([
+    z.string(),
     z.unknown()
   ]).optional(),
   video: zFile,
-  expanded_prompt: z.union([
-    z.string(),
+  timings: z.union([
+    z.record(z.string(), z.number()),
     z.unknown()
   ]).optional()
 });
@@ -402,16 +433,6 @@ export const zH3MaxImageToVideoOutput = z.object({
  * Seedance2I2VInput
  */
 export const zSeedance20EnterpriseV2ImageToVideoInput = z.object({
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt describing the desired motion and action for the video.'
-  }),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
   duration: z.enum([
     'auto',
     '4',
@@ -429,6 +450,21 @@ export const zSeedance20EnterpriseV2ImageToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt describing the desired motion and action for the video.'
+  }),
+  image_url: z.union([
+    z.string(),
+    z.string()
+  ]),
+  resolution: z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
+  }).optional().default('720p'),
   bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
     description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
   }).optional().default('standard'),
@@ -447,35 +483,37 @@ export const zSeedance20EnterpriseV2ImageToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image.'
   }).optional().default('auto'),
-  end_image_url: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  image_url: z.union([
-    z.string(),
-    z.string()
-  ]),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
   generate_audio: z.boolean().register(z.globalRegistry, {
     description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
   }).optional().default(true),
-  resolution: z.enum([
-    '480p',
-    '720p',
-    '1080p',
-    '4k'
-  ]).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
-  }).optional().default('720p')
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional()
 });
 
 /**
  * Seedance2VideoOutput
  */
 export const zSeedance20EnterpriseV2ImageToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
-  }),
-  video: zFile
+  })
 });
 
 /**
@@ -514,110 +552,13 @@ export const zSeedance25ImageToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
-  aspect_ratio: z.string().register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video. Always "auto" for image-to-video'
-  }).optional().default('auto'),
-  resolution: z.enum([
-    '480p',
-    '720p',
-    '1080p'
-  ]).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.'
-  }).optional().default('720p'),
-  end_image_url: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
   prompt: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
-    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
-  }).optional().default('standard'),
-  draft: z.boolean().register(z.globalRegistry, {
-    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.'
-  }).optional().default(false),
-  end_user_id: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
-  image_url: z.union([
-    z.string(),
-    z.string()
-  ])
-});
-
-/**
- * Seedance2VideoOutput
- */
-export const zSeedance25ImageToVideoOutput = z.object({
-  video: zFile,
-  seed: z.int().register(z.globalRegistry, {
-    description: 'The seed used for generation.'
-  }),
-  draft_id: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional()
-});
-
-/**
- * Seedance2I2VMiniInput
- */
-export const zSeedance20MiniImageToVideoInput = z.object({
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt describing the desired motion and action for the video.'
-  }),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
-  duration: z.enum([
-    'auto',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '10',
-    '11',
-    '12',
-    '13',
-    '14',
-    '15'
-  ]).register(z.globalRegistry, {
-    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
-  }).optional().default('auto'),
-  end_user_id: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  aspect_ratio: z.enum([
-    'auto',
-    '21:9',
-    '16:9',
-    '4:3',
-    '1:1',
-    '3:4',
-    '9:16'
-  ]).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image.'
-  }).optional().default('auto'),
   end_image_url: z.union([
     z.string(),
     z.unknown()
@@ -626,85 +567,26 @@ export const zSeedance20MiniImageToVideoInput = z.object({
     z.string(),
     z.string()
   ]),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
-  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance.'
-  }).optional().default('720p')
-});
-
-/**
- * Seedance2VideoOutput
- */
-export const zSeedance20MiniImageToVideoOutput = z.object({
-  seed: z.int().register(z.globalRegistry, {
-    description: 'The seed used for generation.'
-  }),
-  video: zFile
-});
-
-/**
- * Seedance2R2VInput
- */
-export const zSeedance20EnterpriseV2ReferenceToVideoInput = z.object({
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt used to generate the video.'
-  }),
-  audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
-    description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.'
-  }).optional(),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  aspect_ratio: z.string().register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Always "auto" for image-to-video'
+  }).optional().default('auto'),
+  draft: z.boolean().register(z.globalRegistry, {
+    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.'
+  }).optional().default(false),
   codec: z.enum([
     'auto',
     'H264',
     'H265'
   ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
   }).optional().default('auto'),
-  duration: z.enum([
-    'auto',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '10',
-    '11',
-    '12',
-    '13',
-    '14',
-    '15'
-  ]).register(z.globalRegistry, {
-    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
-  }).optional().default('auto'),
-  image_urls: z.array(z.string()).max(9).register(z.globalRegistry, {
-    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.'
-  }).optional(),
   bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
     description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
   }).optional().default('standard'),
-  end_user_id: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  aspect_ratio: z.enum([
-    'auto',
-    '21:9',
-    '16:9',
-    '4:3',
-    '1:1',
-    '3:4',
-    '9:16'
-  ]).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
-  }).optional().default('auto'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
-  video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
-    description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 3 videos, combined duration must be between 2 and 15 seconds, total size under 50 MB. Each video must be between ~480p (640x640) and ~720p (834x1112) in resolution.'
-  }).optional(),
   resolution: z.enum([
     '480p',
     '720p',
@@ -712,95 +594,37 @@ export const zSeedance20EnterpriseV2ReferenceToVideoInput = z.object({
     '4k'
   ]).register(z.globalRegistry, {
     description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
-  }).optional().default('720p')
+  }).optional().default('720p'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true)
 });
 
 /**
  * Seedance2VideoOutput
  */
-export const zSeedance20EnterpriseV2ReferenceToVideoOutput = z.object({
+export const zSeedance25ImageToVideoOutput = z.object({
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
   }),
-  video: zFile
-});
-
-/**
- * Seedance2T2VInput
- */
-export const zSeedance20EnterpriseV2TextToVideoInput = z.object({
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt used to generate the video'
-  }),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
-  duration: z.enum([
-    'auto',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '10',
-    '11',
-    '12',
-    '13',
-    '14',
-    '15'
-  ]).register(z.globalRegistry, {
-    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
-  }).optional().default('auto'),
-  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
-    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
-  }).optional().default('standard'),
-  end_user_id: z.union([
+  draft_id: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  aspect_ratio: z.enum([
-    'auto',
-    '21:9',
-    '16:9',
-    '4:3',
-    '1:1',
-    '3:4',
-    '9:16'
-  ]).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
-  }).optional().default('auto'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
-  resolution: z.enum([
-    '480p',
-    '720p',
-    '1080p',
-    '4k'
-  ]).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
-  }).optional().default('720p')
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional()
 });
 
 /**
- * Seedance2VideoOutput
+ * Seedance2I2VFastInput
  */
-export const zSeedance20EnterpriseV2TextToVideoOutput = z.object({
-  seed: z.int().register(z.globalRegistry, {
-    description: 'The seed used for generation.'
-  }),
-  video: zFile
-});
-
-/**
- * Seedance2R2VInput
- */
-export const zSeedance25ReferenceToVideoInput = z.object({
+export const zSeedance25FlashImageToVideoInput = z.object({
   duration: z.enum([
     'auto',
     '4',
@@ -833,6 +657,191 @@ export const zSeedance25ReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
+  prompt: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  image_url: z.union([
+    z.string(),
+    z.string()
+  ]),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  aspect_ratio: z.string().register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Always "auto" for image-to-video'
+  }).optional().default('auto'),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for quality.'
+  }).optional().default('720p'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard')
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance25FlashImageToVideoOutput = z.object({
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  }),
+  draft_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional()
+});
+
+/**
+ * Seedance2I2VMiniInput
+ */
+export const zSeedance20MiniImageToVideoInput = z.object({
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt describing the desired motion and action for the video.'
+  }),
+  image_url: z.union([
+    z.string(),
+    z.string()
+  ]),
+  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance.'
+  }).optional().default('720p'),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to infer from the input image.'
+  }).optional().default('auto'),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true),
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional()
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance20MiniImageToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  })
+});
+
+/**
+ * Seedance2R2VInput
+ */
+export const zSeedance20EnterpriseV2ReferenceToVideoInput = z.object({
+  image_urls: z.array(z.string()).max(9).register(z.globalRegistry, {
+    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.'
+  }).optional(),
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt used to generate the video.'
+  }),
+  resolution: z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
+  }).optional().default('720p'),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard'),
+  audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
+    description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.'
+  }).optional(),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
   aspect_ratio: z.enum([
     'auto',
     '21:9',
@@ -844,10 +853,152 @@ export const zSeedance25ReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
   }).optional().default('auto'),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
+    description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 3 videos, combined duration must be between 2 and 15 seconds, total size under 50 MB. Each video must be between ~480p (640x640) and ~720p (834x1112) in resolution.'
+  }).optional(),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true)
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance20EnterpriseV2ReferenceToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  })
+});
+
+/**
+ * Seedance2T2VInput
+ */
+export const zSeedance20EnterpriseV2TextToVideoInput = z.object({
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt used to generate the video'
+  }),
+  resolution: z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
+  }).optional().default('720p'),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard'),
   end_user_id: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+  }).optional().default('auto'),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true)
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance20EnterpriseV2TextToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  })
+});
+
+/**
+ * Seedance2R2VInput
+ */
+export const zSeedance25ReferenceToVideoInput = z.object({
+  seed: z.union([
+    z.int(),
+    z.unknown()
+  ]).optional(),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
+  prompt: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true),
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+  }).optional().default('auto'),
+  draft: z.boolean().register(z.globalRegistry, {
+    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.'
+  }).optional().default(false),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
   task: z.enum([
     'auto',
     'reference',
@@ -856,58 +1007,85 @@ export const zSeedance25ReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.'
   }).optional().default('reference'),
-  image_urls: z.array(z.string()).register(z.globalRegistry, {
-    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50.'
-  }).optional(),
-  resolution: z.enum([
-    '480p',
-    '720p',
-    '1080p'
-  ]).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.'
-  }).optional().default('720p'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
-  prompt: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
-    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
-  }).optional().default('standard'),
   video_urls: z.array(z.string()).register(z.globalRegistry, {
-    description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.'
+    description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.'
   }).optional(),
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15',
+    '16',
+    '17',
+    '18',
+    '19',
+    '20',
+    '21',
+    '22',
+    '23',
+    '24',
+    '25',
+    '26',
+    '27',
+    '28',
+    '29',
+    '30'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
   audio_urls: z.array(z.string()).register(z.globalRegistry, {
     description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 10 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds.'
   }).optional(),
-  seed: z.union([
-    z.int(),
+  end_user_id: z.union([
+    z.string(),
     z.unknown()
   ]).optional(),
-  draft: z.boolean().register(z.globalRegistry, {
-    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.'
-  }).optional().default(false),
   codec: z.enum([
     'auto',
     'H264',
     'H265'
   ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto')
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard'),
+  resolution: z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
+  }).optional().default('720p'),
+  image_urls: z.array(z.string()).register(z.globalRegistry, {
+    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50.'
+  }).optional()
 });
 
 /**
  * Seedance2VideoOutput
  */
 export const zSeedance25ReferenceToVideoOutput = z.object({
-  video: zFile,
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
   }),
   draft_id: z.union([
     z.string(),
+    z.unknown()
+  ]).optional(),
+  video: zFile,
+  last_frame: z.union([
+    zFile,
     z.unknown()
   ]).optional()
 });
@@ -948,6 +1126,15 @@ export const zSeedance25TextToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt used to generate the video'
+  }),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true),
   aspect_ratio: z.enum([
     'auto',
     '21:9',
@@ -959,25 +1146,132 @@ export const zSeedance25TextToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
   }).optional().default('auto'),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  draft: z.boolean().register(z.globalRegistry, {
+    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.'
+  }).optional().default(false),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
   resolution: z.enum([
     '480p',
     '720p',
-    '1080p'
+    '1080p',
+    '4k'
   ]).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.'
+    description: 'Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.'
   }).optional().default('720p'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard')
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance25TextToVideoOutput = z.object({
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  }),
+  draft_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional()
+});
+
+/**
+ * Seedance2R2VFastInput
+ */
+export const zSeedance25FlashReferenceToVideoInput = z.object({
+  seed: z.union([
+    z.int(),
+    z.unknown()
+  ]).optional(),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
+  prompt: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
   generate_audio: z.boolean().register(z.globalRegistry, {
     description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
   }).optional().default(true),
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt used to generate the video'
-  }),
-  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
-    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
-  }).optional().default('standard'),
-  draft: z.boolean().register(z.globalRegistry, {
-    description: 'Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.'
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+  }).optional().default('auto'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
   }).optional().default(false),
+  task: z.enum([
+    'auto',
+    'reference',
+    'editing',
+    'extension'
+  ]).register(z.globalRegistry, {
+    description: 'The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.'
+  }).optional().default('reference'),
+  video_urls: z.array(z.string()).register(z.globalRegistry, {
+    description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 5 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.'
+  }).optional(),
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15',
+    '16',
+    '17',
+    '18',
+    '19',
+    '20',
+    '21',
+    '22',
+    '23',
+    '24',
+    '25',
+    '26',
+    '27',
+    '28',
+    '29',
+    '30'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
+  audio_urls: z.array(z.string()).register(z.globalRegistry, {
+    description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 5 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds.'
+  }).optional(),
   end_user_id: z.union([
     z.string(),
     z.unknown()
@@ -987,20 +1281,129 @@ export const zSeedance25TextToVideoInput = z.object({
     'H264',
     'H265'
   ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto')
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard'),
+  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for quality.'
+  }).optional().default('720p'),
+  image_urls: z.array(z.string()).register(z.globalRegistry, {
+    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 10 images.'
+  }).optional()
 });
 
 /**
  * Seedance2VideoOutput
  */
-export const zSeedance25TextToVideoOutput = z.object({
-  video: zFile,
+export const zSeedance25FlashReferenceToVideoOutput = z.object({
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
   }),
   draft_id: z.union([
     z.string(),
+    z.unknown()
+  ]).optional(),
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional()
+});
+
+/**
+ * Seedance2T2VFastInput
+ */
+export const zSeedance25FlashTextToVideoInput = z.object({
+  duration: z.enum([
+    'auto',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15',
+    '16',
+    '17',
+    '18',
+    '19',
+    '20',
+    '21',
+    '22',
+    '23',
+    '24',
+    '25',
+    '26',
+    '27',
+    '28',
+    '29',
+    '30'
+  ]).register(z.globalRegistry, {
+    description: 'Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.'
+  }).optional().default('auto'),
+  output_format: z.enum(['mp4', 'mov']).register(z.globalRegistry, {
+    description: 'Output video format. \'mp4\' is broadly compatible with browsers, mobile devices and media players. \'mov\' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.'
+  }).optional().default('mp4'),
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt used to generate the video'
+  }),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true),
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+  }).optional().default('auto'),
+  end_user_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for quality.'
+  }).optional().default('720p'),
+  bitrate_mode: z.enum(['standard', 'high']).register(z.globalRegistry, {
+    description: 'Output bitrate mode. \'high\' requests a higher-quality, larger-file encode from the model; \'standard\' uses the default bitrate.'
+  }).optional().default('standard'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false)
+});
+
+/**
+ * Seedance2VideoOutput
+ */
+export const zSeedance25FlashTextToVideoOutput = z.object({
+  seed: z.int().register(z.globalRegistry, {
+    description: 'The seed used for generation.'
+  }),
+  draft_id: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  video: zFile,
+  last_frame: z.union([
+    zFile,
     z.unknown()
   ]).optional()
 });
@@ -1009,19 +1412,9 @@ export const zSeedance25TextToVideoOutput = z.object({
  * Seedance2R2VMiniInput
  */
 export const zSeedance20MiniReferenceToVideoInput = z.object({
-  prompt: z.string().register(z.globalRegistry, {
-    description: 'The text prompt used to generate the video.'
-  }),
-  audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
-    description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.'
+  image_urls: z.array(z.string()).max(9).register(z.globalRegistry, {
+    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.'
   }).optional(),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
   duration: z.enum([
     'auto',
     '4',
@@ -1039,8 +1432,14 @@ export const zSeedance20MiniReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
-  image_urls: z.array(z.string()).max(9).register(z.globalRegistry, {
-    description: 'Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.'
+  prompt: z.string().register(z.globalRegistry, {
+    description: 'The text prompt used to generate the video.'
+  }),
+  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
+    description: 'Video resolution - 480p for faster generation, 720p for balance.'
+  }).optional().default('720p'),
+  audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
+    description: 'Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.'
   }).optional(),
   end_user_id: z.union([
     z.string(),
@@ -1057,45 +1456,42 @@ export const zSeedance20MiniReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
   }).optional().default('auto'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
   video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
     description: 'Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 3 videos, combined duration must be between 2 and 15 seconds, total size under 50 MB. Each video must be between ~480p (640x640) and ~720p (834x1112) in resolution.'
   }).optional(),
-  resolution: z.enum(['480p', '720p']).register(z.globalRegistry, {
-    description: 'Video resolution - 480p for faster generation, 720p for balance.'
-  }).optional().default('720p')
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true)
 });
 
 /**
  * Seedance2VideoOutput
  */
 export const zSeedance20MiniReferenceToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
-  }),
-  video: zFile
+  })
 });
 
 /**
  * Seedance2T2VMiniInput
  */
 export const zSeedance20MiniTextToVideoInput = z.object({
-  aspect_ratio: z.enum([
-    'auto',
-    '21:9',
-    '16:9',
-    '4:3',
-    '1:1',
-    '3:4',
-    '9:16'
-  ]).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
-  }).optional().default('auto'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
-  }).optional().default(true),
   duration: z.enum([
     'auto',
     '4',
@@ -1113,13 +1509,6 @@ export const zSeedance20MiniTextToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.'
   }).optional().default('auto'),
-  codec: z.enum([
-    'auto',
-    'H264',
-    'H265'
-  ]).register(z.globalRegistry, {
-    description: '\'auto\' retains default video codec behaviour; \'H264\' uses H.264; \'H265\' uses H.265.'
-  }).optional().default('auto'),
   prompt: z.string().register(z.globalRegistry, {
     description: 'The text prompt used to generate the video'
   }),
@@ -1129,23 +1518,66 @@ export const zSeedance20MiniTextToVideoInput = z.object({
   end_user_id: z.union([
     z.string(),
     z.unknown()
-  ]).optional()
+  ]).optional(),
+  aspect_ratio: z.enum([
+    'auto',
+    '21:9',
+    '16:9',
+    '4:3',
+    '1:1',
+    '3:4',
+    '9:16'
+  ]).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.'
+  }).optional().default('auto'),
+  codec: z.enum([
+    'auto',
+    'H264',
+    'H265'
+  ]).register(z.globalRegistry, {
+    description: '\'auto\' uses the default video codec; US backend output is kept unchanged. \'H264\' and \'H265\' select H.264 and H.265 respectively.'
+  }).optional().default('auto'),
+  return_last_frame: z.boolean().register(z.globalRegistry, {
+    description: 'If true, also return the last frame of the generated video as an image.'
+  }).optional().default(false),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.'
+  }).optional().default(true)
 });
 
 /**
  * Seedance2VideoOutput
  */
 export const zSeedance20MiniTextToVideoOutput = z.object({
+  video: zFile,
+  last_frame: z.union([
+    zFile,
+    z.unknown()
+  ]).optional(),
   seed: z.int().register(z.globalRegistry, {
     description: 'The seed used for generation.'
-  }),
-  video: zFile
+  })
 });
 
 /**
  * Omni12FlashReferenceToVideoInput
  */
 export const zGeminiOmniFlashV12ReferenceToVideoInput = z.object({
+  aspect_ratio: z.enum(['16:9', '9:16']).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video.'
+  }).optional().default('16:9'),
+  prompt: z.string().max(20000).register(z.globalRegistry, {
+    description: 'The text prompt describing the video. Reference media is sent in list order before the prompt.'
+  }),
+  duration: z.int().gte(3).lte(15).register(z.globalRegistry, {
+    description: 'The duration of the generated video, in seconds.'
+  }).optional().default(8),
+  reference_video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
+    description: 'URLs of up to three reference videos. Each video must be at most 15 seconds long.'
+  }).optional(),
+  image_urls: z.array(z.string()).max(10).register(z.globalRegistry, {
+    description: 'URLs of up to ten reference images to incorporate.'
+  }).optional(),
   resolution: z.enum([
     '360p',
     '720p',
@@ -1153,22 +1585,7 @@ export const zGeminiOmniFlashV12ReferenceToVideoInput = z.object({
     '4k'
   ]).register(z.globalRegistry, {
     description: 'The resolution of the generated video.'
-  }).optional().default('720p'),
-  reference_video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
-    description: 'URLs of up to three reference videos. Each video must be at most 15 seconds long.'
-  }).optional(),
-  duration: z.int().gte(3).lte(15).register(z.globalRegistry, {
-    description: 'The duration of the generated video, in seconds.'
-  }).optional().default(8),
-  aspect_ratio: z.enum(['16:9', '9:16']).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video.'
-  }).optional().default('16:9'),
-  image_urls: z.array(z.string()).max(10).register(z.globalRegistry, {
-    description: 'URLs of up to ten reference images to incorporate.'
-  }).optional(),
-  prompt: z.string().max(20000).register(z.globalRegistry, {
-    description: 'The text prompt describing the video. Reference media is sent in list order before the prompt.'
-  })
+  }).optional().default('720p')
 });
 
 /**
@@ -1182,6 +1599,15 @@ export const zGeminiOmniFlashV12ReferenceToVideoOutput = z.object({
  * Omni12FlashTextToVideoInput
  */
 export const zGeminiOmniFlashV12TextToVideoInput = z.object({
+  aspect_ratio: z.enum(['16:9', '9:16']).register(z.globalRegistry, {
+    description: 'The aspect ratio of the generated video.'
+  }).optional().default('16:9'),
+  prompt: z.string().max(20000).register(z.globalRegistry, {
+    description: 'The text prompt describing the video you want to generate.'
+  }),
+  duration: z.int().gte(3).lte(15).register(z.globalRegistry, {
+    description: 'The duration of the generated video, in seconds.'
+  }).optional().default(8),
   resolution: z.enum([
     '360p',
     '720p',
@@ -1189,16 +1615,7 @@ export const zGeminiOmniFlashV12TextToVideoInput = z.object({
     '4k'
   ]).register(z.globalRegistry, {
     description: 'The resolution of the generated video.'
-  }).optional().default('720p'),
-  aspect_ratio: z.enum(['16:9', '9:16']).register(z.globalRegistry, {
-    description: 'The aspect ratio of the generated video.'
-  }).optional().default('16:9'),
-  duration: z.int().gte(3).lte(15).register(z.globalRegistry, {
-    description: 'The duration of the generated video, in seconds.'
-  }).optional().default(8),
-  prompt: z.string().max(20000).register(z.globalRegistry, {
-    description: 'The text prompt describing the video you want to generate.'
-  })
+  }).optional().default('720p')
 });
 
 /**
@@ -1212,20 +1629,11 @@ export const zGeminiOmniFlashV12TextToVideoOutput = z.object({
  * O3ProReferenceVideoI2VInput
  */
 export const zKlingVideoO3ProReferenceToVideoInput = z.object({
+  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
+    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
+  }).optional().default('customize'),
   prompt: z.union([
     z.string().max(2500),
-    z.unknown()
-  ]).optional(),
-  image_urls: z.union([
-    z.array(z.string()),
-    z.unknown()
-  ]).optional(),
-  elements: z.union([
-    z.array(zKlingV3ComboElementInput),
-    z.unknown()
-  ]).optional(),
-  multi_prompt: z.union([
-    z.array(zKlingV3MultiPromptElement),
     z.unknown()
   ]).optional(),
   duration: z.enum([
@@ -1245,6 +1653,14 @@ export const zKlingVideoO3ProReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'Video duration in seconds (3-15s).'
   }).optional().default('5'),
+  end_image_url: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
+  elements: z.union([
+    z.array(zKlingV3ComboElementInput),
+    z.unknown()
+  ]).optional(),
   aspect_ratio: z.enum([
     '16:9',
     '9:16',
@@ -1252,23 +1668,24 @@ export const zKlingVideoO3ProReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video frame.'
   }).optional().default('16:9'),
-  end_image_url: z.union([
-    z.string(),
-    z.unknown()
-  ]).optional(),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate native audio for the video.'
-  }).optional().default(false),
-  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
-    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
-  }).optional().default('customize'),
-  enable_safety_checker: z.boolean().register(z.globalRegistry, {
-    description: 'Disabling safety checks requires account authorization; unauthorized requests are always checked.'
-  }).optional().default(true),
   start_image_url: z.union([
     z.string(),
     z.unknown()
-  ]).optional()
+  ]).optional(),
+  multi_prompt: z.union([
+    z.array(zKlingV3MultiPromptElement),
+    z.unknown()
+  ]).optional(),
+  image_urls: z.union([
+    z.array(z.string()),
+    z.unknown()
+  ]).optional(),
+  enable_safety_checker: z.boolean().register(z.globalRegistry, {
+    description: 'Disabling safety checks requires account authorization; unauthorized requests are always checked.'
+  }).optional().default(true),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate native audio for the video.'
+  }).optional().default(false)
 });
 
 /**
@@ -1282,16 +1699,13 @@ export const zKlingVideoO3ProReferenceToVideoOutput = z.object({
  * O3ProTextToVideoInput
  */
 export const zKlingVideoO3ProTextToVideoInput = z.object({
-  aspect_ratio: z.enum([
-    '16:9',
-    '9:16',
-    '1:1'
-  ]).register(z.globalRegistry, {
-    description: 'Aspect ratio of the generated video.'
-  }).optional().default('16:9'),
-  generate_audio: z.boolean().register(z.globalRegistry, {
-    description: 'Whether to generate native audio for the video.'
-  }).optional().default(false),
+  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
+    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
+  }).optional().default('customize'),
+  prompt: z.union([
+    z.string().max(2500),
+    z.unknown()
+  ]).optional(),
   duration: z.enum([
     '3',
     '4',
@@ -1313,16 +1727,19 @@ export const zKlingVideoO3ProTextToVideoInput = z.object({
     z.array(zKlingV3MultiPromptElement),
     z.unknown()
   ]).optional(),
-  prompt: z.union([
-    z.string().max(2500),
-    z.unknown()
-  ]).optional(),
-  shot_type: z.enum(['customize', 'intelligent']).register(z.globalRegistry, {
-    description: 'The type of multi-shot video generation. \'intelligent\' lets the model automatically determine shot structure.'
-  }).optional().default('customize'),
   enable_safety_checker: z.boolean().register(z.globalRegistry, {
     description: 'Disabling safety checks requires account authorization; unauthorized requests are always checked.'
-  }).optional().default(true)
+  }).optional().default(true),
+  generate_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to generate native audio for the video.'
+  }).optional().default(false),
+  aspect_ratio: z.enum([
+    '16:9',
+    '9:16',
+    '1:1'
+  ]).register(z.globalRegistry, {
+    description: 'Aspect ratio of the generated video.'
+  }).optional().default('16:9')
 });
 
 /**
@@ -1347,11 +1764,11 @@ export const zV4ReferenceToVideoOutput = z.object({
  * KlingV4Element
  */
 export const zKlingV4Element = z.object({
-  frontal_image_url: z.union([
+  voice_id: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
-  voice_id: z.union([
+  frontal_image_url: z.union([
     z.string(),
     z.unknown()
   ]).optional(),
@@ -1373,21 +1790,6 @@ export const zV4ReferenceToVideoInput = z.object({
     z.string().max(26000),
     z.unknown()
   ]).optional(),
-  image_urls: z.union([
-    z.array(z.string()).max(10),
-    z.unknown()
-  ]).optional(),
-  elements: z.union([
-    z.array(zKlingV4Element).max(7),
-    z.unknown()
-  ]).optional(),
-  multi_prompt: z.union([
-    z.array(zKlingV4Shot).min(1),
-    z.unknown()
-  ]).optional(),
-  duration: z.int().gte(3).lte(30).register(z.globalRegistry, {
-    description: 'Video duration in seconds (3-30).'
-  }).optional().default(5),
   middle_image_urls: z.union([
     z.array(z.string()).max(8),
     z.unknown()
@@ -1400,8 +1802,8 @@ export const zV4ReferenceToVideoInput = z.object({
     z.array(z.string()).max(3),
     z.unknown()
   ]).optional(),
-  video_urls: z.union([
-    z.array(z.string()).max(5),
+  elements: z.union([
+    z.array(zKlingV4Element).max(7),
     z.unknown()
   ]).optional(),
   aspect_ratio: z.enum([
@@ -1409,35 +1811,61 @@ export const zV4ReferenceToVideoInput = z.object({
     '16:9',
     '9:16',
     '1:1',
+    '4:3',
+    '3:4',
     '21:9'
   ]).register(z.globalRegistry, {
     description: 'Aspect ratio of the generated video. \'auto\' adapts it to the references.'
   }).optional().default('16:9'),
-  resolution: z.enum(['720p', '1080p']).register(z.globalRegistry, {
-    description: 'Output resolution.'
-  }).optional().default('1080p'),
+  keep_audio: z.boolean().register(z.globalRegistry, {
+    description: 'Keep the original audio of the first reference video (@Video1) instead of generating new audio. Cannot be combined with voices.'
+  }).optional().default(false),
   start_image_url: z.union([
     z.string(),
     z.unknown()
-  ]).optional()
+  ]).optional(),
+  duration: z.int().gte(3).lte(30).register(z.globalRegistry, {
+    description: 'Video duration in seconds (3-30).'
+  }).optional().default(5),
+  hdr: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.'
+  }).optional().default(false),
+  video_urls: z.union([
+    z.array(z.string()).max(5),
+    z.unknown()
+  ]).optional(),
+  image_urls: z.union([
+    z.array(z.string()).max(10),
+    z.unknown()
+  ]).optional(),
+  multi_prompt: z.union([
+    z.array(zKlingV4Shot).min(1),
+    z.unknown()
+  ]).optional(),
+  resolution: z.enum([
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Output resolution.'
+  }).optional().default('1080p')
 });
 
 /**
  * TextToVideoInput
  */
 export const zV4TextToVideoInput = z.object({
+  resolution: z.enum([
+    '720p',
+    '1080p',
+    '4k'
+  ]).register(z.globalRegistry, {
+    description: 'Output resolution.'
+  }).optional().default('1080p'),
   prompt: z.union([
     z.string().max(26000),
     z.unknown()
   ]).optional(),
-  aspect_ratio: z.enum([
-    '16:9',
-    '9:16',
-    '1:1',
-    '21:9'
-  ]).register(z.globalRegistry, {
-    description: 'Aspect ratio of the generated video.'
-  }).optional().default('16:9'),
   duration: z.int().gte(3).lte(30).register(z.globalRegistry, {
     description: 'Video duration in seconds (3-30).'
   }).optional().default(5),
@@ -1445,9 +1873,19 @@ export const zV4TextToVideoInput = z.object({
     z.array(zKlingV4Shot).min(1),
     z.unknown()
   ]).optional(),
-  resolution: z.enum(['720p', '1080p']).register(z.globalRegistry, {
-    description: 'Output resolution.'
-  }).optional().default('1080p')
+  hdr: z.boolean().register(z.globalRegistry, {
+    description: 'Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.'
+  }).optional().default(false),
+  aspect_ratio: z.enum([
+    '16:9',
+    '9:16',
+    '1:1',
+    '4:3',
+    '3:4',
+    '21:9'
+  ]).register(z.globalRegistry, {
+    description: 'Aspect ratio of the generated video.'
+  }).optional().default('16:9')
 });
 
 /**
@@ -1461,20 +1899,20 @@ export const zV4TextToVideoOutput = z.object({
  * TurboReferenceToVideoHailuo03Output
  */
 export const zH3MaxReferenceToVideoOutput = z.object({
+  expanded_prompt: z.union([
+    z.string(),
+    z.unknown()
+  ]).optional(),
   seed: z.int().register(z.globalRegistry, {
     description: 'Base seed for reproducing the generation.'
   }),
-  timings: z.union([
-    z.record(z.string(), z.number()),
-    z.unknown()
-  ]).optional(),
   video: zFile,
   reference_tokens: z.union([
     z.int(),
     z.unknown()
   ]).optional(),
-  expanded_prompt: z.union([
-    z.string(),
+  timings: z.union([
+    z.record(z.string(), z.number()),
     z.unknown()
   ]).optional()
 });
@@ -1485,15 +1923,15 @@ export const zH3MaxReferenceToVideoOutput = z.object({
  * One ordered Ref2VA media condition.
  */
 export const zReferenceCondition = z.object({
-  url: z.string().min(1).register(z.globalRegistry, {
-    description: 'URL of the reference media.'
-  }),
   type: z.enum([
     'image',
     'video',
     'audio'
   ]).register(z.globalRegistry, {
     description: 'Reference modality. Cross-modality list order is semantic.'
+  }),
+  url: z.string().min(1).register(z.globalRegistry, {
+    description: 'URL of the reference media.'
   })
 }).register(z.globalRegistry, {
   description: 'One ordered Ref2VA media condition.'
@@ -1503,13 +1941,12 @@ export const zReferenceCondition = z.object({
  * TurboReferenceToVideoHailuo03Input
  */
 export const zH3MaxReferenceToVideoInput = z.object({
-  enable_safety_checker: z.boolean().register(z.globalRegistry, {
-    description: 'If set to true, the safety checker will be enabled.'
-  }).optional().default(true),
-  target_audio_url: z.union([
-    z.string().min(1).regex(/\S/),
-    z.unknown()
-  ]).optional(),
+  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
+    description: 'Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.'
+  }),
+  prompt_expansion_mode: z.string().register(z.globalRegistry, {
+    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
+  }).default('balanced'),
   aspect_ratio: z.enum([
     'adaptive',
     '21:9',
@@ -1521,6 +1958,16 @@ export const zH3MaxReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video.'
   }).optional().default('adaptive'),
+  reference_audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
+    description: 'URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files.'
+  }).optional(),
+  target_audio_url: z.union([
+    z.string().min(1).regex(/\S/),
+    z.unknown()
+  ]).optional(),
+  enable_safety_checker: z.boolean().register(z.globalRegistry, {
+    description: 'If set to true, the safety checker will be enabled.'
+  }).optional().default(true),
   resolution: z.enum([
     '480P',
     '768P',
@@ -1528,32 +1975,8 @@ export const zH3MaxReferenceToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The native generation resolution, or 1080P latent refinement from a native 768P source.'
   }).optional().default('768P'),
-  prompt_expansion_mode: z.string().register(z.globalRegistry, {
-    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
-  }).default('balanced'),
-  reference_audio_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
-    description: 'URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files.'
-  }).optional(),
-  image_url: z.union([
-    z.string().min(1),
-    z.unknown()
-  ]).optional(),
-  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
-    description: 'Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.'
-  }),
-  sync_mode: z.boolean().register(z.globalRegistry, {
-    description: 'Return the generated video as base64 instead of a CDN URL.'
-  }).optional().default(false),
   middle_image_url: z.union([
     z.string().min(1),
-    z.unknown()
-  ]).optional(),
-  seed: z.union([
-    z.int(),
-    z.unknown()
-  ]).optional(),
-  middle_frame_time: z.union([
-    z.number(),
     z.unknown()
   ]).optional(),
   reference_video_urls: z.array(z.string()).max(3).register(z.globalRegistry, {
@@ -1562,16 +1985,31 @@ export const zH3MaxReferenceToVideoInput = z.object({
   reference_image_urls: z.array(z.string()).max(9).register(z.globalRegistry, {
     description: 'URLs of subject/style reference images, referenced in the prompt as Image 1, Image 2, and so on. Reference images, videos, and audio clips must add up to at most 12 files.'
   }).optional(),
-  duration: z.number().gte(0.92).lte(15).register(z.globalRegistry, {
-    description: 'Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.'
-  }).optional().default(5),
   reference_conditions: z.array(zReferenceCondition).max(12).register(z.globalRegistry, {
     description: 'Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls.'
   }).optional(),
+  image_url: z.union([
+    z.string().min(1),
+    z.unknown()
+  ]).optional(),
   end_image_url: z.union([
     z.string().min(1),
     z.unknown()
-  ]).optional()
+  ]).optional(),
+  middle_frame_time: z.union([
+    z.number(),
+    z.unknown()
+  ]).optional(),
+  seed: z.union([
+    z.int(),
+    z.unknown()
+  ]).optional(),
+  duration: z.number().gte(0.92).lte(15).register(z.globalRegistry, {
+    description: 'Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.'
+  }).optional().default(5),
+  sync_mode: z.boolean().register(z.globalRegistry, {
+    description: 'Return the generated video as base64 instead of a CDN URL.'
+  }).optional().default(false)
 });
 
 /**
@@ -1580,16 +2018,12 @@ export const zH3MaxReferenceToVideoInput = z.object({
  * Public H3 Max input; Max Turbo keeps the shared Turbo input contract.
  */
 export const zH3MaxTextToVideoInput = z.object({
-  sync_mode: z.boolean().register(z.globalRegistry, {
-    description: 'Return the generated video as base64 instead of a CDN URL.'
-  }).optional().default(false),
-  seed: z.union([
-    z.int(),
-    z.unknown()
-  ]).optional(),
-  enable_safety_checker: z.boolean().register(z.globalRegistry, {
-    description: 'If set to true, the safety checker will be enabled.'
-  }).optional().default(true),
+  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
+    description: 'Text prompt for video generation'
+  }),
+  prompt_expansion_mode: z.string().register(z.globalRegistry, {
+    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
+  }).default('balanced'),
   aspect_ratio: z.enum([
     '21:9',
     '16:9',
@@ -1600,8 +2034,15 @@ export const zH3MaxTextToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The aspect ratio of the generated video.'
   }).optional().default('16:9'),
+  enable_safety_checker: z.boolean().register(z.globalRegistry, {
+    description: 'If set to true, the safety checker will be enabled.'
+  }).optional().default(true),
   target_audio_url: z.union([
     z.string().min(1).regex(/\S/),
+    z.unknown()
+  ]).optional(),
+  seed: z.union([
+    z.int(),
     z.unknown()
   ]).optional(),
   resolution: z.enum([
@@ -1611,15 +2052,12 @@ export const zH3MaxTextToVideoInput = z.object({
   ]).register(z.globalRegistry, {
     description: 'The native generation resolution, or 1080P latent refinement from a native 768P source.'
   }).optional().default('768P'),
-  prompt_expansion_mode: z.string().register(z.globalRegistry, {
-    description: 'How much effort to spend rewriting the prompt before generation. \'disabled\' skips prompt expansion. \'balanced\' returns in about a second. \'quality\' spends up to ~30s on a richer prompt.'
-  }).default('balanced'),
   duration: z.number().gte(0.92).lte(15).register(z.globalRegistry, {
     description: 'Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.'
   }).optional().default(5),
-  prompt: z.string().min(1).max(50000).register(z.globalRegistry, {
-    description: 'Text prompt for video generation'
-  })
+  sync_mode: z.boolean().register(z.globalRegistry, {
+    description: 'Return the generated video as base64 instead of a CDN URL.'
+  }).optional().default(false)
 }).register(z.globalRegistry, {
   description: 'Public H3 Max input; Max Turbo keeps the shared Turbo input contract.'
 });
@@ -1628,13 +2066,13 @@ export const zH3MaxTextToVideoInput = z.object({
  * TurboTextToVideoHailuo03Output
  */
 export const zH3MaxTextToVideoOutput = z.object({
-  timings: z.union([
-    z.record(z.string(), z.number()),
+  expanded_prompt: z.union([
+    z.string(),
     z.unknown()
   ]).optional(),
   video: zFile,
-  expanded_prompt: z.union([
-    z.string(),
+  timings: z.union([
+    z.record(z.string(), z.number()),
     z.unknown()
   ]).optional()
 });
@@ -1662,16 +2100,22 @@ export const zPutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelPath
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostXaiGrokImagineVideoV15ImageToVideoBody = zGrokImagineVideoV15ImageToVideoInput;
 
@@ -1714,16 +2158,22 @@ export const zPutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelPa
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostGoogleGeminiOmniFlashV12ImageToVideoBody = zGeminiOmniFlashV12ImageToVideoInput;
 
@@ -1766,16 +2216,22 @@ export const zPutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelPath =
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostFalAiKlingVideoV3ProImageToVideoBody = zKlingVideoV3ProImageToVideoInput;
 
@@ -1818,16 +2274,22 @@ export const zPutKlingV4ImageToVideoRequestsByRequestIdCancelPath = z.object({
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutKlingV4ImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutKlingV4ImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostKlingV4ImageToVideoBody = zV4ImageToVideoInput;
 
@@ -1870,16 +2332,22 @@ export const zPutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelPath = z.objec
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostMinimaxH3MaxImageToVideoBody = zH3MaxImageToVideoInput;
 
@@ -1922,16 +2390,22 @@ export const zPutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdC
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20EnterpriseV2ImageToVideoBody = zSeedance20EnterpriseV2ImageToVideoInput;
 
@@ -1974,16 +2448,22 @@ export const zPutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelPath = 
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance25ImageToVideoBody = zSeedance25ImageToVideoInput;
 
@@ -2002,6 +2482,64 @@ export const zGetBytedanceSeedance25ImageToVideoRequestsByRequestIdPath = z.obje
  * Result of the request.
  */
 export const zGetBytedanceSeedance25ImageToVideoRequestsByRequestIdResponse = zSeedance25ImageToVideoOutput;
+
+export const zGetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zGetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusQuery = z.object({
+  logs: z.number().register(z.globalRegistry, {
+    description: 'Whether to include logs (`1`) in the response or not (`0`).'
+  }).optional()
+});
+
+/**
+ * The request status.
+ */
+export const zGetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponse = zQueueStatus;
+
+export const zPutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zPutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
+
+export const zPostBytedanceSeedance25FlashImageToVideoBody = zSeedance25FlashImageToVideoInput;
+
+/**
+ * The request status.
+ */
+export const zPostBytedanceSeedance25FlashImageToVideoResponse = zQueueStatus;
+
+export const zGetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+/**
+ * Result of the request.
+ */
+export const zGetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponse = zSeedance25FlashImageToVideoOutput;
 
 export const zGetBytedanceSeedance20MiniImageToVideoRequestsByRequestIdStatusPath = z.object({
   request_id: z.string().register(z.globalRegistry, {
@@ -2026,16 +2564,22 @@ export const zPutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelPat
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20MiniImageToVideoBody = zSeedance20MiniImageToVideoInput;
 
@@ -2078,16 +2622,22 @@ export const zPutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByReques
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20EnterpriseV2ReferenceToVideoBody = zSeedance20EnterpriseV2ReferenceToVideoInput;
 
@@ -2130,16 +2680,22 @@ export const zPutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCa
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20EnterpriseV2TextToVideoBody = zSeedance20EnterpriseV2TextToVideoInput;
 
@@ -2182,16 +2738,22 @@ export const zPutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelPat
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance25ReferenceToVideoBody = zSeedance25ReferenceToVideoInput;
 
@@ -2234,16 +2796,22 @@ export const zPutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelPath = z
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance25TextToVideoBody = zSeedance25TextToVideoInput;
 
@@ -2262,6 +2830,122 @@ export const zGetBytedanceSeedance25TextToVideoRequestsByRequestIdPath = z.objec
  * Result of the request.
  */
 export const zGetBytedanceSeedance25TextToVideoRequestsByRequestIdResponse = zSeedance25TextToVideoOutput;
+
+export const zGetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zGetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusQuery = z.object({
+  logs: z.number().register(z.globalRegistry, {
+    description: 'Whether to include logs (`1`) in the response or not (`0`).'
+  }).optional()
+});
+
+/**
+ * The request status.
+ */
+export const zGetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponse = zQueueStatus;
+
+export const zPutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zPutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
+
+export const zPostBytedanceSeedance25FlashReferenceToVideoBody = zSeedance25FlashReferenceToVideoInput;
+
+/**
+ * The request status.
+ */
+export const zPostBytedanceSeedance25FlashReferenceToVideoResponse = zQueueStatus;
+
+export const zGetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+/**
+ * Result of the request.
+ */
+export const zGetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponse = zSeedance25FlashReferenceToVideoOutput;
+
+export const zGetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zGetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusQuery = z.object({
+  logs: z.number().register(z.globalRegistry, {
+    description: 'Whether to include logs (`1`) in the response or not (`0`).'
+  }).optional()
+});
+
+/**
+ * The request status.
+ */
+export const zGetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponse = zQueueStatus;
+
+export const zPutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+export const zPutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
+
+export const zPostBytedanceSeedance25FlashTextToVideoBody = zSeedance25FlashTextToVideoInput;
+
+/**
+ * The request status.
+ */
+export const zPostBytedanceSeedance25FlashTextToVideoResponse = zQueueStatus;
+
+export const zGetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdPath = z.object({
+  request_id: z.string().register(z.globalRegistry, {
+    description: 'Request ID'
+  })
+});
+
+/**
+ * Result of the request.
+ */
+export const zGetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponse = zSeedance25FlashTextToVideoOutput;
 
 export const zGetBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdStatusPath = z.object({
   request_id: z.string().register(z.globalRegistry, {
@@ -2286,16 +2970,22 @@ export const zPutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCance
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20MiniReferenceToVideoBody = zSeedance20MiniReferenceToVideoInput;
 
@@ -2338,16 +3028,22 @@ export const zPutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelPath
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostBytedanceSeedance20MiniTextToVideoBody = zSeedance20MiniTextToVideoInput;
 
@@ -2390,16 +3086,22 @@ export const zPutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCanc
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostGoogleGeminiOmniFlashV12ReferenceToVideoBody = zGeminiOmniFlashV12ReferenceToVideoInput;
 
@@ -2442,16 +3144,22 @@ export const zPutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelPat
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostGoogleGeminiOmniFlashV12TextToVideoBody = zGeminiOmniFlashV12TextToVideoInput;
 
@@ -2494,16 +3202,22 @@ export const zPutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelPa
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostFalAiKlingVideoO3ProReferenceToVideoBody = zKlingVideoO3ProReferenceToVideoInput;
 
@@ -2546,16 +3260,22 @@ export const zPutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelPath = 
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostFalAiKlingVideoO3ProTextToVideoBody = zKlingVideoO3ProTextToVideoInput;
 
@@ -2598,16 +3318,22 @@ export const zPutKlingV4ReferenceToVideoRequestsByRequestIdCancelPath = z.object
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutKlingV4ReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutKlingV4ReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostKlingV4ReferenceToVideoBody = zV4ReferenceToVideoInput;
 
@@ -2650,16 +3376,22 @@ export const zPutKlingV4TextToVideoRequestsByRequestIdCancelPath = z.object({
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutKlingV4TextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutKlingV4TextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostKlingV4TextToVideoBody = zV4TextToVideoInput;
 
@@ -2702,16 +3434,22 @@ export const zPutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelPath = z.o
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostMinimaxH3MaxReferenceToVideoBody = zH3MaxReferenceToVideoInput;
 
@@ -2754,16 +3492,22 @@ export const zPutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelPath = z.object
   })
 });
 
-/**
- * The request was cancelled.
- */
-export const zPutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelResponse = z.object({
-  success: z.boolean().register(z.globalRegistry, {
-    description: 'Whether the request was cancelled successfully.'
-  }).optional()
-}).register(z.globalRegistry, {
-  description: 'The request was cancelled.'
-});
+export const zPutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelResponse = z.union([
+  z.object({
+    status: z.enum(['OK']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request was in the queue. fal removed it from the queue.'
+  }),
+  z.object({
+    status: z.enum(['CANCELLATION_REQUESTED']).register(z.globalRegistry, {
+      description: 'The result of the cancel request.'
+    })
+  }).register(z.globalRegistry, {
+    description: 'The request is in progress. fal sent a cancellation signal to the runner.'
+  })
+]);
 
 export const zPostMinimaxH3MaxTextToVideoBody = zH3MaxTextToVideoInput;
 

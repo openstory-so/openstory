@@ -49,7 +49,7 @@ export function availableResolutions(selection: Selection): Resolution[] {
  *
  * Three reasons, kept apart because they aren't the same fact:
  *
- *   - *below* — the model's ceiling is under the tier (Seedance 2.5 at 4K).
+ *   - *below* — the model's ceiling is under the tier (Grok Imagine at 4K).
  *   - *above* — its floor is over it, so the shot costs more than was asked
  *     for, not less (a model whose floor is 1080p cannot serve a 720p ask).
  *   - *a fixed size* — the tier can't move this model at all, so it is not

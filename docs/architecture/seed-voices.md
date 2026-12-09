@@ -1,17 +1,22 @@
 # Seed voices (#1765)
 
 ElevenLabs Voice Design could not reliably make an Australian voice. Blind
-listening tests (issue #1765) picked **Seed Audio 1.0**, called on BytePlus
-Seed Speech directly, with a locked reference voice per character and a
-transcription check on every take.
+listening tests (issue #1765) picked Seed Audio. Recording is **Seed Audio
+1.5** (`dola-seed-audio-1-5-261128`, #2467), with a locked reference voice
+per character and a transcription check on every take. A take stamped
+`seed-audio-1.0` shows stale until it is recorded again. Stored clips and
+reference voices stay.
 
 ## Provider
 
-- `POST {SEED_SPEECH_BASE_URL}/api/v3/tts/create`, header `X-Api-Key`
-  (`seed-audio.ts`). **Platform key only** (`SEED_SPEECH_API_KEY`), spent
-  through `scopedDb.credentials.resolveKey('seed-speech')`. Under `E2E_TEST`
-  it stays off unless `SEED_SPEECH_BASE_URL` is set, so e2e and replay stay on
-  ElevenLabs.
+- `POST {SEED_SPEECH_BASE_URL}/api/v3/contents/generations` on ModelArk
+  (`https://ark.ap-southeast.bytepluses.com`), header `Authorization: Bearer`
+  (`seed-audio.ts`). **Platform Ark key only** (`ARK_API_KEY`, the same key
+  as Seedance), spent through `scopedDb.credentials.resolveKey('seed-speech')`.
+  There is no second speech secret and no fallback to the old OpenSpeech
+  key. Under `E2E_TEST` it stays off unless `SEED_SPEECH_BASE_URL` is set, so
+  e2e and replay stay on ElevenLabs. A deployment that already has
+  `ARK_API_KEY` can record Seed voices without a separate speech key.
 - Output is WAV at 44.1 kHz, so everything after the call is the same PCM
   byte arithmetic the ElevenLabs path uses (`cutAudioSection`,
   `trimmedEndSeconds`).
@@ -20,8 +25,10 @@ transcription check on every take.
   paced on the BytePlus governor DO (`acquireSeedSpeechToken`,
   `SEED_SPEECH_QPM`, default 30/min, burst 2) and a 429 is retried.
 - Pricing (`seed-speech-pricing.ts`): $0.0025 per second of
-  `original_duration` (BytePlus pay-as-you-go $0.15/min, read off the docs
-  2026-09-23, not yet bill-verified). Trailing silence is billed. Scribe
+  `usage.duration_ms` (Seed Audio 1.5 text-to-audio and reference-without-video
+  are $0.15/min, read 2026-12-10, not yet bill-verified). Speech rate is 0, so
+  that is the file length. The $0.90/min with-video rate does not apply: the
+  request sends no video. Scribe
   ($0.22/h) and isolation ($0.12/min) are on the ElevenLabs card and are
   charged as their own ledger lines (`elevenlabs-scribe`,
   `elevenlabs-isolation`), never folded into the Seed charge. Unaudited

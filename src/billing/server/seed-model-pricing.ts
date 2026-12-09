@@ -164,6 +164,10 @@ export const LOCAL_FAL_PRICING_SEED: Record<string, SeedPrice> = {
   'bytedance/seedance-2.5/image-to-video': units(0.014),
   'bytedance/seedance-2.5/reference-to-video': units(0.014),
   'bytedance/seedance-2.5/text-to-video': units(0.014),
+  // Seedance 2.5 Flash. fal advertises about $0.014 per 1000 tokens.
+  'bytedance/seedance-2.5/flash/image-to-video': units(0.014),
+  'bytedance/seedance-2.5/flash/reference-to-video': units(0.014),
+  'bytedance/seedance-2.5/flash/text-to-video': units(0.014),
   // Seedance 2.0 enterprise (fal via; Ark serves the same model natively).
   'bytedance/seedance-2.0/enterprise/v2/image-to-video': units(0.014),
   'bytedance/seedance-2.0/enterprise/v2/text-to-video': units(0.014),

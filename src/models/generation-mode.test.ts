@@ -127,13 +127,14 @@ describe('selector grouping', () => {
     expect(ids[2]).toBe('gpt_image_2');
   });
 
-  it('puts Seedance 2.5 then 2.0 in Quality, and Mini last in Fast', () => {
+  it('puts Seedance 2.5 then 2.0 in Quality, and Flash before Mini in Fast', () => {
     const ids = [
       'seedance_v2_mini',
       'kling_v3_pro',
       'seedance_v2',
       'gemini_omni_flash',
       'seedance_v2_5',
+      'seedance_v2_5_flash',
       'grok_imagine_video_1_5',
       'minimax_h3_max',
     ];
@@ -152,6 +153,7 @@ describe('selector grouping', () => {
     expect(ids).toEqual([
       'minimax_h3_max',
       'grok_imagine_video_1_5',
+      'seedance_v2_5_flash',
       'seedance_v2_mini',
       'seedance_v2_5',
       'seedance_v2',
@@ -186,6 +188,7 @@ describe('isTurboAnalysisModel / isTurboImageModel / isTurboVideoModel', () => {
     expect(isTurboImageModel('gpt_image_2')).toBe(false);
     expect(isTurboVideoModel('minimax_h3_max')).toBe(true);
     expect(isTurboVideoModel('seedance_v2_mini')).toBe(true);
+    expect(isTurboVideoModel('seedance_v2_5_flash')).toBe(true);
     expect(isTurboVideoModel('seedance_v2')).toBe(false);
     expect(isTurboVideoModel('seedance_v2_5')).toBe(false);
   });

@@ -66,6 +66,8 @@ export const VIDEO_WALL_CLOCK = {
   minimax_h3_max: { p50: 22, p90: 73, n: 427 },
   seedance_v2: { p50: 211, p90: 289, n: 631 },
   seedance_v2_5: { p50: 293, p90: 466, n: 11 },
+  // No samples. ByteDance advertises Flash at about half of 2.5.
+  seedance_v2_5_flash: { p50: 150, p90: 240, n: 0, proxy: 'seedance_v2_5' },
   seedance_v2_mini: { p50: 120, p90: 180, n: 0, proxy: 'seedance_v2' },
 } as const satisfies Record<ImageToVideoModel, WallClock>;
 

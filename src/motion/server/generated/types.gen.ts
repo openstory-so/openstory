@@ -50,24 +50,6 @@ export type QueueStatus = {
  */
 export type GrokImagineVideoV15ImageToVideoInput = {
   /**
-   * Enable Safety Checker
-   *
-   * Authorized callers may set false to request relaxed screening.
-   */
-  enable_safety_checker?: boolean;
-  /**
-   * Image URL
-   *
-   * URL of the input image for video generation.
-   */
-  image_url: string | Blob | File;
-  /**
-   * Duration
-   *
-   * Video duration in seconds.
-   */
-  duration?: number;
-  /**
    * Resolution
    *
    * Resolution of the output video.
@@ -79,6 +61,42 @@ export type GrokImagineVideoV15ImageToVideoInput = {
    * Text description of desired changes or motion in the video.
    */
   prompt: string;
+  /**
+   * Duration
+   *
+   * Video duration in seconds.
+   */
+  duration?: number;
+  /**
+   * Enable Safety Checker
+   *
+   * Authorized callers may set false to request relaxed screening.
+   */
+  enable_safety_checker?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate audio. When unset, xAI's default applies (audio included).
+   */
+  generate_audio?: boolean | unknown;
+  /**
+   * Image URL
+   *
+   * URL of the input image for video generation.
+   */
+  image_url: string | Blob | File;
+  /**
+   * Keyframes
+   *
+   * Up to 4 images pinned at exact times strictly inside the clip. Supported on Grok Imagine Video 1.5 (not Lite). Each is billed as an additional input image.
+   */
+  keyframes?: Array<XaiVideoKeyframe> | unknown;
+  /**
+   * End Image URL
+   *
+   * URL of an image to pin as the exact last frame. Supported on Grok Imagine Video 1.5 (not Lite). Billed as an additional input image.
+   */
+  end_image_url?: string | unknown;
 };
 
 /**
@@ -89,9 +107,39 @@ export type GrokImagineVideoV15ImageToVideoOutput = {
 };
 
 /**
+ * XAIVideoKeyframe
+ */
+export type XaiVideoKeyframe = {
+  /**
+   * Image URL
+   *
+   * URL of the image to pin at `timestamp`.
+   */
+  image_url: string;
+  /**
+   * Timestamp
+   *
+   * Time in seconds at which the image is pinned. Must be strictly between 0 and the video duration.
+   */
+  timestamp: number;
+};
+
+/**
  * VideoFile
  */
 export type VideoFile = {
+  /**
+   * File Name
+   *
+   * The name of the file. It will be auto-generated if not provided.
+   */
+  file_name?: string | unknown;
+  /**
+   * Fps
+   *
+   * The FPS of the video
+   */
+  fps?: number | unknown;
   /**
    * Height
    *
@@ -105,11 +153,11 @@ export type VideoFile = {
    */
   file_size?: number | unknown;
   /**
-   * Url
+   * Content Type
    *
-   * The URL where the file can be downloaded from.
+   * The mime type of the file.
    */
-  url: string;
+  content_type?: string | unknown;
   /**
    * Duration
    *
@@ -117,35 +165,23 @@ export type VideoFile = {
    */
   duration?: number | unknown;
   /**
-   * Fps
+   * Url
    *
-   * The FPS of the video
+   * The URL where the file can be downloaded from.
    */
-  fps?: number | unknown;
-  /**
-   * Content Type
-   *
-   * The mime type of the file.
-   */
-  content_type?: string | unknown;
-  /**
-   * Num Frames
-   *
-   * The number of frames in the video
-   */
-  num_frames?: number | unknown;
-  /**
-   * File Name
-   *
-   * The name of the file. It will be auto-generated if not provided.
-   */
-  file_name?: string | unknown;
+  url: string;
   /**
    * Width
    *
    * The width of the video
    */
   width?: number | unknown;
+  /**
+   * Num Frames
+   *
+   * The number of frames in the video
+   */
+  num_frames?: number | unknown;
 };
 
 /**
@@ -153,17 +189,23 @@ export type VideoFile = {
  */
 export type GeminiOmniFlashV12ImageToVideoInput = {
   /**
-   * Resolution
+   * Image URL
    *
-   * The resolution of the generated video.
+   * URL of the first frame to animate.
    */
-  resolution?: '360p' | '720p' | '1080p' | '4k';
+  image_url: string | Blob | File;
   /**
    * Aspect Ratio
    *
    * The aspect ratio of the generated video.
    */
   aspect_ratio?: '16:9' | '9:16';
+  /**
+   * Prompt
+   *
+   * The text prompt describing how the first image should be animated or interpolated into the optional end image.
+   */
+  prompt: string;
   /**
    * Duration
    *
@@ -177,17 +219,11 @@ export type GeminiOmniFlashV12ImageToVideoInput = {
    */
   end_image_url?: string | unknown;
   /**
-   * Prompt
+   * Resolution
    *
-   * The text prompt describing how the first image should be animated or interpolated into the optional end image.
+   * The resolution of the generated video.
    */
-  prompt: string;
-  /**
-   * Image URL
-   *
-   * URL of the first frame to animate.
-   */
-  image_url: string | Blob | File;
+  resolution?: '360p' | '720p' | '1080p' | '4k';
 };
 
 /**
@@ -202,17 +238,11 @@ export type GeminiOmniFlashV12ImageToVideoOutput = {
  */
 export type File = {
   /**
-   * File Name
+   * File Size
    *
-   * The name of the file. It will be auto-generated if not provided.
+   * The size of the file in bytes.
    */
-  file_name?: string | unknown;
-  /**
-   * Content Type
-   *
-   * The mime type of the file.
-   */
-  content_type?: string | unknown;
+  file_size?: number | unknown;
   /**
    * Url
    *
@@ -220,11 +250,17 @@ export type File = {
    */
   url: string;
   /**
-   * File Size
+   * Content Type
    *
-   * The size of the file in bytes.
+   * The mime type of the file.
    */
-  file_size?: number | unknown;
+  content_type?: string | unknown;
+  /**
+   * File Name
+   *
+   * The name of the file. It will be auto-generated if not provided.
+   */
+  file_name?: string | unknown;
 };
 
 /**
@@ -238,31 +274,6 @@ export type KlingVideoV3ProImageToVideoInput = {
    */
   prompt?: string | unknown;
   /**
-   * Negative Prompt
-   */
-  negative_prompt?: string;
-  /**
-   * Elements
-   *
-   * Elements (characters/objects) to include in the video. Each example can either be an image set (frontal + reference images) or a video. Reference in prompt as @Element1, @Element2, etc.
-   */
-  elements?: Array<KlingV3ComboElementInput> | unknown;
-  /**
-   * Multi Prompt
-   *
-   * List of prompts for multi-shot video generation. If provided, divides the video into multiple shots.
-   */
-  multi_prompt?: Array<KlingV3MultiPromptElement> | unknown;
-  /**
-   * Cfg Scale
-   *
-   *
-   *             The CFG (Classifier Free Guidance) scale is a measure of how close you want
-   *             the model to stick to your prompt.
-   *
-   */
-  cfg_scale?: number;
-  /**
    * Duration
    *
    * The duration of the generated video in seconds
@@ -275,17 +286,42 @@ export type KlingVideoV3ProImageToVideoInput = {
    */
   end_image_url?: string | unknown;
   /**
+   * Elements
+   *
+   * Elements (characters/objects) to include in the video. Each example can either be an image set (frontal + reference images) or a video. Reference in prompt as @Element1, @Element2, etc.
+   */
+  elements?: Array<KlingV3ComboElementInput> | unknown;
+  /**
+   * Cfg Scale
+   *
+   *
+   *             The CFG (Classifier Free Guidance) scale is a measure of how close you want
+   *             the model to stick to your prompt.
+   *
+   */
+  cfg_scale?: number;
+  /**
+   * Negative Prompt
+   */
+  negative_prompt?: string;
+  /**
+   * Start Image Url
+   *
+   * URL of the image to be used for the video
+   */
+  start_image_url: string | Blob | File;
+  /**
    * Generate Audio
    *
    * Whether to generate native audio for the video. Supports Chinese and English voice output. Other languages are automatically translated to English. For English speech, use lowercase letters; for acronyms or proper nouns, use uppercase.
    */
   generate_audio?: boolean;
   /**
-   * Shot Type
+   * Multi Prompt
    *
-   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
+   * List of prompts for multi-shot video generation. If provided, divides the video into multiple shots.
    */
-  shot_type?: 'customize' | 'intelligent';
+  multi_prompt?: Array<KlingV3MultiPromptElement> | unknown;
   /**
    * Enable Safety Checker
    *
@@ -293,11 +329,11 @@ export type KlingVideoV3ProImageToVideoInput = {
    */
   enable_safety_checker?: boolean;
   /**
-   * Start Image Url
+   * Shot Type
    *
-   * URL of the image to be used for the video
+   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
    */
-  start_image_url: string | Blob | File;
+  shot_type?: 'customize' | 'intelligent';
 };
 
 /**
@@ -312,17 +348,17 @@ export type KlingVideoV3ProImageToVideoOutput = {
  */
 export type KlingV3ComboElementInput = {
   /**
-   * Frontal Image Url
-   *
-   * The frontal image of the element (main view).
-   */
-  frontal_image_url?: string | unknown;
-  /**
    * Voice Id
    *
    * The voice ID for this element. The voice will be binded to the element and references to this element will use the binded voice. Get voice IDs from the following endpoint: https://fal.ai/models/fal-ai/kling-video/create-voice
    */
   voice_id?: string | unknown;
+  /**
+   * Frontal Image Url
+   *
+   * The frontal image of the element (main view).
+   */
+  frontal_image_url?: string | unknown;
   /**
    * Reference Image Urls
    *
@@ -368,11 +404,23 @@ export type V4ImageToVideoInput = {
    */
   prompt?: string | unknown;
   /**
+   * Middle Image Urls
+   *
+   * Ordered keyframes between the first and last frames (max 8).
+   */
+  middle_image_urls?: Array<string> | unknown;
+  /**
    * End Image Url
    *
    * Image to use as the last frame of the video.
    */
   end_image_url?: string | unknown;
+  /**
+   * Hdr
+   *
+   * Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.
+   */
+  hdr?: boolean;
   /**
    * Duration
    *
@@ -380,23 +428,11 @@ export type V4ImageToVideoInput = {
    */
   duration?: number;
   /**
-   * Multi Prompt
-   *
-   * Per-shot prompts for multi-shot generation. The video duration is the sum of the shot durations.
-   */
-  multi_prompt?: Array<KlingV4Shot> | unknown;
-  /**
-   * Middle Image Urls
-   *
-   * Ordered keyframes between the first and last frames (max 8).
-   */
-  middle_image_urls?: Array<string> | unknown;
-  /**
    * Resolution
    *
    * Output resolution.
    */
-  resolution?: '720p' | '1080p';
+  resolution?: '720p' | '1080p' | '4k';
   /**
    * Start Image Url
    *
@@ -405,6 +441,12 @@ export type V4ImageToVideoInput = {
    * Max file size: 30.0MB, Min width: 300px, Min height: 300px, Min aspect ratio: 0.40, Max aspect ratio: 2.50, Timeout: 20.0s
    */
   start_image_url: string | Blob | File;
+  /**
+   * Multi Prompt
+   *
+   * Per-shot prompts for multi-shot generation. The video duration is the sum of the shot durations.
+   */
+  multi_prompt?: Array<KlingV4Shot> | unknown;
 };
 
 /**
@@ -437,41 +479,11 @@ export type KlingV4Shot = {
  */
 export type H3MaxImageToVideoInput = {
   /**
-   * Sync Mode
-   *
-   * Return the generated video as base64 instead of a CDN URL.
-   */
-  sync_mode?: boolean;
-  /**
-   * Seed
-   *
-   * Random seed. A random seed is selected when omitted.
-   */
-  seed?: number | unknown;
-  /**
-   * Enable Safety Checker
-   *
-   * If set to true, the safety checker will be enabled.
-   */
-  enable_safety_checker?: boolean;
-  /**
    * Prompt
    *
    * Text prompt for video generation
    */
   prompt: string;
-  /**
-   * Target Audio URL
-   *
-   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI.
-   */
-  target_audio_url?: string | unknown;
-  /**
-   * Image URL
-   *
-   * Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default).
-   */
-  image_url?: string | unknown;
   /**
    * Prompt Expansion Mode
    *
@@ -479,11 +491,35 @@ export type H3MaxImageToVideoInput = {
    */
   prompt_expansion_mode: string;
   /**
-   * Duration
+   * Image URL
    *
-   * Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.
+   * Optional URL of the image to use as the first frame. When provided, the output canvas follows this image. If only end_image_url is provided, the canvas follows that last frame instead. If both images are omitted, the request is handled as text-to-video (16:9 by default).
    */
-  duration?: number;
+  image_url?: string | unknown;
+  /**
+   * Enable Safety Checker
+   *
+   * If set to true, the safety checker will be enabled.
+   */
+  enable_safety_checker?: boolean;
+  /**
+   * Target Audio URL
+   *
+   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI.
+   */
+  target_audio_url?: string | unknown;
+  /**
+   * End Image URL
+   *
+   * Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image.
+   */
+  end_image_url?: string | unknown;
+  /**
+   * Seed
+   *
+   * Random seed. A random seed is selected when omitted.
+   */
+  seed?: number | unknown;
   /**
    * Resolution
    *
@@ -491,17 +527,30 @@ export type H3MaxImageToVideoInput = {
    */
   resolution?: '480P' | '768P' | '1080P';
   /**
-   * End Image URL
+   * Duration
    *
-   * Optional URL of the image to use as the last frame. It may be provided alone for end-only keyframe generation; in that case the output canvas follows this image.
+   * Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.
    */
-  end_image_url?: string | unknown;
+  duration?: number;
+  /**
+   * Sync Mode
+   *
+   * Return the generated video as base64 instead of a CDN URL.
+   */
+  sync_mode?: boolean;
 };
 
 /**
  * TurboImageToVideoHailuo03Output
  */
 export type H3MaxImageToVideoOutput = {
+  /**
+   * Expanded Prompt
+   *
+   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
+   */
+  expanded_prompt?: string | unknown;
+  video: File;
   /**
    * Timings
    *
@@ -510,13 +559,6 @@ export type H3MaxImageToVideoOutput = {
   timings?: {
     [key: string]: number;
   } | unknown;
-  video: File;
-  /**
-   * Expanded Prompt
-   *
-   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
-   */
-  expanded_prompt?: string | unknown;
 };
 
 /**
@@ -524,23 +566,29 @@ export type H3MaxImageToVideoOutput = {
  */
 export type Seedance20EnterpriseV2ImageToVideoInput = {
   /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  /**
    * Prompt
    *
    * The text prompt describing the desired motion and action for the video.
    */
   prompt: string;
   /**
-   * Codec
+   * Image Url
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  codec?: 'auto' | 'H264' | 'H265';
+  image_url: string | Blob | File;
   /**
-   * Duration
+   * Resolution
    *
-   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
    */
-  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  resolution?: '480p' | '720p' | '1080p' | '4k';
   /**
    * Bitrate Mode
    *
@@ -560,17 +608,17 @@ export type Seedance20EnterpriseV2ImageToVideoInput = {
    */
   aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
-   * End Image Url
+   * Codec
    *
-   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
-  end_image_url?: string | unknown;
+  codec?: 'auto' | 'H264' | 'H265';
   /**
-   * Image Url
+   * Return Last Frame
    *
-   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   * If true, also return the last frame of the generated video as an image.
    */
-  image_url: string | Blob | File;
+  return_last_frame?: boolean;
   /**
    * Generate Audio
    *
@@ -578,24 +626,28 @@ export type Seedance20EnterpriseV2ImageToVideoInput = {
    */
   generate_audio?: boolean;
   /**
-   * Resolution
+   * End Image Url
    *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  resolution?: '480p' | '720p' | '1080p' | '4k';
+  end_image_url?: string | unknown;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20EnterpriseV2ImageToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -609,29 +661,11 @@ export type Seedance25ImageToVideoInput = {
    */
   duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
   /**
-   * Aspect Ratio
+   * Output Format
    *
-   * The aspect ratio of the generated video. Always "auto" for image-to-video
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
    */
-  aspect_ratio?: string;
-  /**
-   * Resolution
-   *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.
-   */
-  resolution?: '480p' | '720p' | '1080p';
-  /**
-   * End Image Url
-   *
-   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
-   */
-  end_image_url?: string | unknown;
-  /**
-   * Generate Audio
-   *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
-   */
-  generate_audio?: boolean;
+  output_format?: 'mp4' | 'mov';
   /**
    * Prompt
    *
@@ -639,17 +673,17 @@ export type Seedance25ImageToVideoInput = {
    */
   prompt?: string | unknown;
   /**
-   * Bitrate Mode
+   * End Image Url
    *
-   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  bitrate_mode?: 'standard' | 'high';
+  end_image_url?: string | unknown;
   /**
-   * Draft
+   * Image Url
    *
-   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.
+   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  draft?: boolean;
+  image_url: string | Blob | File;
   /**
    * End User Id
    *
@@ -657,24 +691,53 @@ export type Seedance25ImageToVideoInput = {
    */
   end_user_id?: string | unknown;
   /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Always "auto" for image-to-video
+   */
+  aspect_ratio?: string;
+  /**
+   * Draft
+   *
+   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.
+   */
+  draft?: boolean;
+  /**
    * Codec
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
   codec?: 'auto' | 'H264' | 'H265';
   /**
-   * Image Url
+   * Bitrate Mode
    *
-   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
    */
-  image_url: string | Blob | File;
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   */
+  resolution?: '480p' | '720p' | '1080p' | '4k';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance25ImageToVideoOutput = {
-  video: File;
   /**
    * Seed
    *
@@ -684,9 +747,115 @@ export type Seedance25ImageToVideoOutput = {
   /**
    * Draft Id
    *
-   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
    */
   draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+};
+
+/**
+ * Seedance2I2VFastInput
+ */
+export type Seedance25FlashImageToVideoInput = {
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Prompt
+   *
+   * The text prompt describing the desired motion and action for the video.
+   */
+  prompt?: string | unknown;
+  /**
+   * End Image Url
+   *
+   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   */
+  end_image_url?: string | unknown;
+  /**
+   * Image Url
+   *
+   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   */
+  image_url: string | Blob | File;
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Always "auto" for image-to-video
+   */
+  aspect_ratio?: string;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashImageToVideoOutput = {
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
 };
 
 /**
@@ -694,23 +863,29 @@ export type Seedance25ImageToVideoOutput = {
  */
 export type Seedance20MiniImageToVideoInput = {
   /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  /**
    * Prompt
    *
    * The text prompt describing the desired motion and action for the video.
    */
   prompt: string;
   /**
-   * Codec
+   * Image Url
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  codec?: 'auto' | 'H264' | 'H265';
+  image_url: string | Blob | File;
   /**
-   * Duration
+   * Resolution
    *
-   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   * Video resolution - 480p for faster generation, 720p for balance.
    */
-  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  resolution?: '480p' | '720p';
   /**
    * End User Id
    *
@@ -724,17 +899,17 @@ export type Seedance20MiniImageToVideoInput = {
    */
   aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
-   * End Image Url
+   * Codec
    *
-   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
-  end_image_url?: string | unknown;
+  codec?: 'auto' | 'H264' | 'H265';
   /**
-   * Image Url
+   * Return Last Frame
    *
-   * The URL of the starting frame image to animate. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
+   * If true, also return the last frame of the generated video as an image.
    */
-  image_url: string | Blob | File;
+  return_last_frame?: boolean;
   /**
    * Generate Audio
    *
@@ -742,24 +917,28 @@ export type Seedance20MiniImageToVideoInput = {
    */
   generate_audio?: boolean;
   /**
-   * Resolution
+   * End Image Url
    *
-   * Video resolution - 480p for faster generation, 720p for balance.
+   * The URL of the image to use as the last frame of the video. When provided, the generated video will transition from the starting image to this ending image. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB.
    */
-  resolution?: '480p' | '720p';
+  end_image_url?: string | unknown;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20MiniImageToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -767,11 +946,35 @@ export type Seedance20MiniImageToVideoOutput = {
  */
 export type Seedance20EnterpriseV2ReferenceToVideoInput = {
   /**
+   * Image Urls
+   *
+   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.
+   */
+  image_urls?: Array<string>;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  /**
    * Prompt
    *
    * The text prompt used to generate the video.
    */
   prompt: string;
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   */
+  resolution?: '480p' | '720p' | '1080p' | '4k';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
   /**
    * Audio Urls
    *
@@ -779,30 +982,6 @@ export type Seedance20EnterpriseV2ReferenceToVideoInput = {
    */
   audio_urls?: Array<string>;
   /**
-   * Codec
-   *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
-   */
-  codec?: 'auto' | 'H264' | 'H265';
-  /**
-   * Duration
-   *
-   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
-   */
-  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
-  /**
-   * Image Urls
-   *
-   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.
-   */
-  image_urls?: Array<string>;
-  /**
-   * Bitrate Mode
-   *
-   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
-   */
-  bitrate_mode?: 'standard' | 'high';
-  /**
    * End User Id
    *
    * The unique user ID of the end user.
@@ -815,11 +994,11 @@ export type Seedance20EnterpriseV2ReferenceToVideoInput = {
    */
   aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
-   * Generate Audio
+   * Codec
    *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
-  generate_audio?: boolean;
+  codec?: 'auto' | 'H264' | 'H265';
   /**
    * Video Urls
    *
@@ -827,24 +1006,34 @@ export type Seedance20EnterpriseV2ReferenceToVideoInput = {
    */
   video_urls?: Array<string>;
   /**
-   * Resolution
+   * Return Last Frame
    *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   * If true, also return the last frame of the generated video as an image.
    */
-  resolution?: '480p' | '720p' | '1080p' | '4k';
+  return_last_frame?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20EnterpriseV2ReferenceToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -852,23 +1041,23 @@ export type Seedance20EnterpriseV2ReferenceToVideoOutput = {
  */
 export type Seedance20EnterpriseV2TextToVideoInput = {
   /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  /**
    * Prompt
    *
    * The text prompt used to generate the video
    */
   prompt: string;
   /**
-   * Codec
+   * Resolution
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
    */
-  codec?: 'auto' | 'H264' | 'H265';
-  /**
-   * Duration
-   *
-   * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
-   */
-  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
+  resolution?: '480p' | '720p' | '1080p' | '4k';
   /**
    * Bitrate Mode
    *
@@ -888,30 +1077,40 @@ export type Seedance20EnterpriseV2TextToVideoInput = {
    */
   aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
    * Generate Audio
    *
    * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
    */
   generate_audio?: boolean;
-  /**
-   * Resolution
-   *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
-   */
-  resolution?: '480p' | '720p' | '1080p' | '4k';
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20EnterpriseV2TextToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -919,47 +1118,17 @@ export type Seedance20EnterpriseV2TextToVideoOutput = {
  */
 export type Seedance25ReferenceToVideoInput = {
   /**
-   * Duration
+   * Seed
    *
-   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   * Random seed for reproducibility. Note that results may still vary slightly even with the same seed.
    */
-  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  seed?: number | unknown;
   /**
-   * Aspect Ratio
+   * Output Format
    *
-   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
    */
-  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-  /**
-   * End User Id
-   *
-   * The unique user ID of the end user.
-   */
-  end_user_id?: string | unknown;
-  /**
-   * Task
-   *
-   * The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.
-   */
-  task?: 'auto' | 'reference' | 'editing' | 'extension';
-  /**
-   * Image Urls
-   *
-   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50.
-   */
-  image_urls?: Array<string>;
-  /**
-   * Resolution
-   *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.
-   */
-  resolution?: '480p' | '720p' | '1080p';
-  /**
-   * Generate Audio
-   *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
-   */
-  generate_audio?: boolean;
+  output_format?: 'mp4' | 'mov';
   /**
    * Prompt
    *
@@ -967,17 +1136,47 @@ export type Seedance25ReferenceToVideoInput = {
    */
   prompt?: string | unknown;
   /**
-   * Bitrate Mode
+   * Generate Audio
    *
-   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
    */
-  bitrate_mode?: 'standard' | 'high';
+  generate_audio?: boolean;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Draft
+   *
+   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.
+   */
+  draft?: boolean;
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Task
+   *
+   * The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.
+   */
+  task?: 'auto' | 'reference' | 'editing' | 'extension';
   /**
    * Video Urls
    *
-   * Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
+   * Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 10 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
    */
   video_urls?: Array<string>;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
   /**
    * Audio Urls
    *
@@ -985,30 +1184,41 @@ export type Seedance25ReferenceToVideoInput = {
    */
   audio_urls?: Array<string>;
   /**
-   * Seed
+   * End User Id
    *
-   * Random seed for reproducibility. Note that results may still vary slightly even with the same seed.
+   * The unique user ID of the end user.
    */
-  seed?: number | unknown;
-  /**
-   * Draft
-   *
-   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.
-   */
-  draft?: boolean;
+  end_user_id?: string | unknown;
   /**
    * Codec
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
   codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   */
+  resolution?: '480p' | '720p' | '1080p' | '4k';
+  /**
+   * Image Urls
+   *
+   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 30 images. Total files across all modalities must not exceed 50.
+   */
+  image_urls?: Array<string>;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance25ReferenceToVideoOutput = {
-  video: File;
   /**
    * Seed
    *
@@ -1018,9 +1228,14 @@ export type Seedance25ReferenceToVideoOutput = {
   /**
    * Draft Id
    *
-   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
    */
   draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
 };
 
 /**
@@ -1034,23 +1249,11 @@ export type Seedance25TextToVideoInput = {
    */
   duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
   /**
-   * Aspect Ratio
+   * Output Format
    *
-   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
    */
-  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-  /**
-   * Resolution
-   *
-   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality.
-   */
-  resolution?: '480p' | '720p' | '1080p';
-  /**
-   * Generate Audio
-   *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
-   */
-  generate_audio?: boolean;
+  output_format?: 'mp4' | 'mov';
   /**
    * Prompt
    *
@@ -1058,17 +1261,17 @@ export type Seedance25TextToVideoInput = {
    */
   prompt: string;
   /**
-   * Bitrate Mode
+   * Generate Audio
    *
-   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
    */
-  bitrate_mode?: 'standard' | 'high';
+  generate_audio?: boolean;
   /**
-   * Draft
+   * Aspect Ratio
    *
-   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p within 14 days.
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
    */
-  draft?: boolean;
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
    * End User Id
    *
@@ -1076,18 +1279,41 @@ export type Seedance25TextToVideoInput = {
    */
   end_user_id?: string | unknown;
   /**
+   * Draft
+   *
+   * Generate a draft preview at 480p, overriding resolution. Returns a draft_id for completing the draft at 1080p or 4k within 14 days.
+   */
+  draft?: boolean;
+  /**
    * Codec
    *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
   codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for balance, 1080p for high quality, 4k for highest quality.
+   */
+  resolution?: '480p' | '720p' | '1080p' | '4k';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance25TextToVideoOutput = {
-  video: File;
   /**
    * Seed
    *
@@ -1097,9 +1323,222 @@ export type Seedance25TextToVideoOutput = {
   /**
    * Draft Id
    *
-   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days (7 days for US drafts) using the same account.
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
    */
   draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+};
+
+/**
+ * Seedance2R2VFastInput
+ */
+export type Seedance25FlashReferenceToVideoInput = {
+  /**
+   * Seed
+   *
+   * Random seed for reproducibility. Note that results may still vary slightly even with the same seed.
+   */
+  seed?: number | unknown;
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Prompt
+   *
+   * The text prompt used to generate the video.
+   */
+  prompt?: string | unknown;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Task
+   *
+   * The type of video generation task. Reference uses the supplied media as guidance. Editing modifies a reference video and automatically coerces aspect_ratio and duration to auto. Extension continues a reference video and automatically coerces aspect_ratio to auto. Auto leaves the task type unset so the model decides it from the prompt and references.
+   */
+  task?: 'auto' | 'reference' | 'editing' | 'extension';
+  /**
+   * Video Urls
+   *
+   * Reference videos to guide video generation. Refer to them in the prompt as @Video1, @Video2, etc. Supported formats: MP4, MOV. Up to 5 videos. Each video must be 1.8 to 30.2 seconds and no larger than 200 MB; combined duration must not exceed 30.2 seconds. An extension with a single video accepts up to 120 seconds; only its last 30.2 seconds are sent to the model. Dimensions must be 300 to 6,000 pixels per side, aspect ratio 0.4 to 2.5, and frame rate 24 to 60 FPS.
+   */
+  video_urls?: Array<string>;
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Audio Urls
+   *
+   * Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 5 files. Each file must be 1.8 to 30.2 seconds and no larger than 15 MB; combined duration must not exceed 30.2 seconds.
+   */
+  audio_urls?: Array<string>;
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Image Urls
+   *
+   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 10 images.
+   */
+  image_urls?: Array<string>;
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashReferenceToVideoOutput = {
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
+};
+
+/**
+ * Seedance2T2VFastInput
+ */
+export type Seedance25FlashTextToVideoInput = {
+  /**
+   * Duration
+   *
+   * Duration of the video in seconds. Supports 4 to 30 seconds, or auto to let the model decide based on the prompt.
+   */
+  duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15' | '16' | '17' | '18' | '19' | '20' | '21' | '22' | '23' | '24' | '25' | '26' | '27' | '28' | '29' | '30';
+  /**
+   * Output Format
+   *
+   * Output video format. 'mp4' is broadly compatible with browsers, mobile devices and media players. 'mov' targets professional post-production such as color grading, keying and compositing, but may not be supported by all players.
+   */
+  output_format?: 'mp4' | 'mov';
+  /**
+   * Prompt
+   *
+   * The text prompt used to generate the video
+   */
+  prompt: string;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * End User Id
+   *
+   * The unique user ID of the end user.
+   */
+  end_user_id?: string | unknown;
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for quality.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Bitrate Mode
+   *
+   * Output bitrate mode. 'high' requests a higher-quality, larger-file encode from the model; 'standard' uses the default bitrate.
+   */
+  bitrate_mode?: 'standard' | 'high';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+};
+
+/**
+ * Seedance2VideoOutput
+ */
+export type Seedance25FlashTextToVideoOutput = {
+  /**
+   * Seed
+   *
+   * The seed used for generation.
+   */
+  seed: number;
+  /**
+   * Draft Id
+   *
+   * The draft ID, or null when draft mode is disabled. Complete this draft within 14 days using the same account.
+   */
+  draft_id?: string | unknown;
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
 };
 
 /**
@@ -1107,23 +1546,11 @@ export type Seedance25TextToVideoOutput = {
  */
 export type Seedance20MiniReferenceToVideoInput = {
   /**
-   * Prompt
+   * Image Urls
    *
-   * The text prompt used to generate the video.
+   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.
    */
-  prompt: string;
-  /**
-   * Audio Urls
-   *
-   * Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.
-   */
-  audio_urls?: Array<string>;
-  /**
-   * Codec
-   *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
-   */
-  codec?: 'auto' | 'H264' | 'H265';
+  image_urls?: Array<string>;
   /**
    * Duration
    *
@@ -1131,11 +1558,23 @@ export type Seedance20MiniReferenceToVideoInput = {
    */
   duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
   /**
-   * Image Urls
+   * Prompt
    *
-   * Reference images to guide video generation. Refer to them in the prompt as @Image1, @Image2, etc. Supported formats: JPEG, PNG, WebP, BMP, TIFF, GIF, HEIC, HEIF. Max 30 MB per image. Up to 9 images. Total files across all modalities must not exceed 12.
+   * The text prompt used to generate the video.
    */
-  image_urls?: Array<string>;
+  prompt: string;
+  /**
+   * Resolution
+   *
+   * Video resolution - 480p for faster generation, 720p for balance.
+   */
+  resolution?: '480p' | '720p';
+  /**
+   * Audio Urls
+   *
+   * Reference audio to guide video generation. Refer to them in the prompt as @Audio1, @Audio2, etc. Supported formats: MP3, WAV. Up to 3 files, combined duration must not exceed 15 seconds. Max 15 MB per file. At least one reference image or video is required.
+   */
+  audio_urls?: Array<string>;
   /**
    * End User Id
    *
@@ -1149,11 +1588,11 @@ export type Seedance20MiniReferenceToVideoInput = {
    */
   aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
   /**
-   * Generate Audio
+   * Codec
    *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
    */
-  generate_audio?: boolean;
+  codec?: 'auto' | 'H264' | 'H265';
   /**
    * Video Urls
    *
@@ -1161,24 +1600,34 @@ export type Seedance20MiniReferenceToVideoInput = {
    */
   video_urls?: Array<string>;
   /**
-   * Resolution
+   * Return Last Frame
    *
-   * Video resolution - 480p for faster generation, 720p for balance.
+   * If true, also return the last frame of the generated video as an image.
    */
-  resolution?: '480p' | '720p';
+  return_last_frame?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20MiniReferenceToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -1186,29 +1635,11 @@ export type Seedance20MiniReferenceToVideoOutput = {
  */
 export type Seedance20MiniTextToVideoInput = {
   /**
-   * Aspect Ratio
-   *
-   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
-   */
-  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-  /**
-   * Generate Audio
-   *
-   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
-   */
-  generate_audio?: boolean;
-  /**
    * Duration
    *
    * Duration of the video in seconds. Supports 4 to 15 seconds, or auto to let the model decide based on the prompt.
    */
   duration?: 'auto' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
-  /**
-   * Codec
-   *
-   * 'auto' retains default video codec behaviour; 'H264' uses H.264; 'H265' uses H.265.
-   */
-  codec?: 'auto' | 'H264' | 'H265';
   /**
    * Prompt
    *
@@ -1227,19 +1658,47 @@ export type Seedance20MiniTextToVideoInput = {
    * The unique user ID of the end user.
    */
   end_user_id?: string | unknown;
+  /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video. Use 16:9 for landscape, 9:16 for portrait/vertical, 1:1 for square, 21:9 for ultrawide cinematic, or auto to let the model decide.
+   */
+  aspect_ratio?: 'auto' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Codec
+   *
+   * 'auto' uses the default video codec; US backend output is kept unchanged. 'H264' and 'H265' select H.264 and H.265 respectively.
+   */
+  codec?: 'auto' | 'H264' | 'H265';
+  /**
+   * Return Last Frame
+   *
+   * If true, also return the last frame of the generated video as an image.
+   */
+  return_last_frame?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate synchronized audio for the video, including sound effects, ambient sounds, and lip-synced speech. The cost of video generation is the same regardless of whether audio is generated or not.
+   */
+  generate_audio?: boolean;
 };
 
 /**
  * Seedance2VideoOutput
  */
 export type Seedance20MiniTextToVideoOutput = {
+  video: File;
+  /**
+   * The last frame of the generated video, when return_last_frame is true.
+   */
+  last_frame?: File | unknown;
   /**
    * Seed
    *
    * The seed used for generation.
    */
   seed: number;
-  video: File;
 };
 
 /**
@@ -1247,17 +1706,17 @@ export type Seedance20MiniTextToVideoOutput = {
  */
 export type GeminiOmniFlashV12ReferenceToVideoInput = {
   /**
-   * Resolution
+   * Aspect Ratio
    *
-   * The resolution of the generated video.
+   * The aspect ratio of the generated video.
    */
-  resolution?: '360p' | '720p' | '1080p' | '4k';
+  aspect_ratio?: '16:9' | '9:16';
   /**
-   * Reference Video URLs
+   * Prompt
    *
-   * URLs of up to three reference videos. Each video must be at most 15 seconds long.
+   * The text prompt describing the video. Reference media is sent in list order before the prompt.
    */
-  reference_video_urls?: Array<string>;
+  prompt: string;
   /**
    * Duration
    *
@@ -1265,11 +1724,11 @@ export type GeminiOmniFlashV12ReferenceToVideoInput = {
    */
   duration?: number;
   /**
-   * Aspect Ratio
+   * Reference Video URLs
    *
-   * The aspect ratio of the generated video.
+   * URLs of up to three reference videos. Each video must be at most 15 seconds long.
    */
-  aspect_ratio?: '16:9' | '9:16';
+  reference_video_urls?: Array<string>;
   /**
    * Image URLs
    *
@@ -1277,11 +1736,11 @@ export type GeminiOmniFlashV12ReferenceToVideoInput = {
    */
   image_urls?: Array<string>;
   /**
-   * Prompt
+   * Resolution
    *
-   * The text prompt describing the video. Reference media is sent in list order before the prompt.
+   * The resolution of the generated video.
    */
-  prompt: string;
+  resolution?: '360p' | '720p' | '1080p' | '4k';
 };
 
 /**
@@ -1296,17 +1755,17 @@ export type GeminiOmniFlashV12ReferenceToVideoOutput = {
  */
 export type GeminiOmniFlashV12TextToVideoInput = {
   /**
-   * Resolution
-   *
-   * The resolution of the generated video.
-   */
-  resolution?: '360p' | '720p' | '1080p' | '4k';
-  /**
    * Aspect Ratio
    *
    * The aspect ratio of the generated video.
    */
   aspect_ratio?: '16:9' | '9:16';
+  /**
+   * Prompt
+   *
+   * The text prompt describing the video you want to generate.
+   */
+  prompt: string;
   /**
    * Duration
    *
@@ -1314,11 +1773,11 @@ export type GeminiOmniFlashV12TextToVideoInput = {
    */
   duration?: number;
   /**
-   * Prompt
+   * Resolution
    *
-   * The text prompt describing the video you want to generate.
+   * The resolution of the generated video.
    */
-  prompt: string;
+  resolution?: '360p' | '720p' | '1080p' | '4k';
 };
 
 /**
@@ -1333,29 +1792,17 @@ export type GeminiOmniFlashV12TextToVideoOutput = {
  */
 export type KlingVideoO3ProReferenceToVideoInput = {
   /**
+   * Shot Type
+   *
+   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
+   */
+  shot_type?: 'customize' | 'intelligent';
+  /**
    * Prompt
    *
    * Text prompt for video generation. Either prompt or multi_prompt must be provided, but not both.
    */
   prompt?: string | unknown;
-  /**
-   * Image Urls
-   *
-   * Reference images for style/appearance. Reference in prompt as @Image1, @Image2, etc. Maximum 4 total (elements + reference images) when using video.
-   */
-  image_urls?: Array<string> | unknown;
-  /**
-   * Elements
-   *
-   * Elements (characters/objects) to include. Reference in prompt as @Element1, @Element2.
-   */
-  elements?: Array<KlingV3ComboElementInput> | unknown;
-  /**
-   * Multi Prompt
-   *
-   * List of prompts for multi-shot video generation.
-   */
-  multi_prompt?: Array<KlingV3MultiPromptElement> | unknown;
   /**
    * Duration
    *
@@ -1363,29 +1810,41 @@ export type KlingVideoO3ProReferenceToVideoInput = {
    */
   duration?: '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12' | '13' | '14' | '15';
   /**
-   * Aspect Ratio
-   *
-   * The aspect ratio of the generated video frame.
-   */
-  aspect_ratio?: '16:9' | '9:16' | '1:1';
-  /**
    * End Image Url
    *
    * Image to use as the last frame of the video.
    */
   end_image_url?: string | unknown;
   /**
-   * Generate Audio
+   * Elements
    *
-   * Whether to generate native audio for the video.
+   * Elements (characters/objects) to include. Reference in prompt as @Element1, @Element2.
    */
-  generate_audio?: boolean;
+  elements?: Array<KlingV3ComboElementInput> | unknown;
   /**
-   * Shot Type
+   * Aspect Ratio
    *
-   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
+   * The aspect ratio of the generated video frame.
    */
-  shot_type?: 'customize' | 'intelligent';
+  aspect_ratio?: '16:9' | '9:16' | '1:1';
+  /**
+   * Start Image Url
+   *
+   * Image to use as the first frame of the video.
+   */
+  start_image_url?: string | unknown;
+  /**
+   * Multi Prompt
+   *
+   * List of prompts for multi-shot video generation.
+   */
+  multi_prompt?: Array<KlingV3MultiPromptElement> | unknown;
+  /**
+   * Image Urls
+   *
+   * Reference images for style/appearance. Reference in prompt as @Image1, @Image2, etc. Maximum 4 total (elements + reference images) when using video.
+   */
+  image_urls?: Array<string> | unknown;
   /**
    * Enable Safety Checker
    *
@@ -1393,11 +1852,11 @@ export type KlingVideoO3ProReferenceToVideoInput = {
    */
   enable_safety_checker?: boolean;
   /**
-   * Start Image Url
+   * Generate Audio
    *
-   * Image to use as the first frame of the video.
+   * Whether to generate native audio for the video.
    */
-  start_image_url?: string | unknown;
+  generate_audio?: boolean;
 };
 
 /**
@@ -1412,17 +1871,17 @@ export type KlingVideoO3ProReferenceToVideoOutput = {
  */
 export type KlingVideoO3ProTextToVideoInput = {
   /**
-   * Aspect Ratio
+   * Shot Type
    *
-   * Aspect ratio of the generated video.
+   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
    */
-  aspect_ratio?: '16:9' | '9:16' | '1:1';
+  shot_type?: 'customize' | 'intelligent';
   /**
-   * Generate Audio
+   * Prompt
    *
-   * Whether to generate native audio for the video.
+   * Text prompt for video generation. Required unless multi_prompt is provided.
    */
-  generate_audio?: boolean;
+  prompt?: string | unknown;
   /**
    * Duration
    *
@@ -1436,23 +1895,23 @@ export type KlingVideoO3ProTextToVideoInput = {
    */
   multi_prompt?: Array<KlingV3MultiPromptElement> | unknown;
   /**
-   * Prompt
-   *
-   * Text prompt for video generation. Required unless multi_prompt is provided.
-   */
-  prompt?: string | unknown;
-  /**
-   * Shot Type
-   *
-   * The type of multi-shot video generation. 'intelligent' lets the model automatically determine shot structure.
-   */
-  shot_type?: 'customize' | 'intelligent';
-  /**
    * Enable Safety Checker
    *
    * Disabling safety checks requires account authorization; unauthorized requests are always checked.
    */
   enable_safety_checker?: boolean;
+  /**
+   * Generate Audio
+   *
+   * Whether to generate native audio for the video.
+   */
+  generate_audio?: boolean;
+  /**
+   * Aspect Ratio
+   *
+   * Aspect ratio of the generated video.
+   */
+  aspect_ratio?: '16:9' | '9:16' | '1:1';
 };
 
 /**
@@ -1475,30 +1934,6 @@ export type V4ReferenceToVideoInput = {
    */
   prompt?: string | unknown;
   /**
-   * Image Urls
-   *
-   * Reference images, referenced as @Image1, @Image2, ... (max 10).
-   */
-  image_urls?: Array<string> | unknown;
-  /**
-   * Elements
-   *
-   * Characters/objects, referenced as @Element1, @Element2, ... (max 7). Up to 3 elements may carry a voice_id and up to 3 may be video elements.
-   */
-  elements?: Array<KlingV4Element> | unknown;
-  /**
-   * Multi Prompt
-   *
-   * Per-shot prompts for multi-shot generation. The video duration is the sum of the shot durations.
-   */
-  multi_prompt?: Array<KlingV4Shot> | unknown;
-  /**
-   * Duration
-   *
-   * Video duration in seconds (3-30).
-   */
-  duration?: number;
-  /**
    * Middle Image Urls
    *
    * Optional ordered keyframes between the first and last frames (max 8). Count toward the image reference limit.
@@ -1517,29 +1952,65 @@ export type V4ReferenceToVideoInput = {
    */
   voice_ids?: Array<string> | unknown;
   /**
-   * Video Urls
+   * Elements
    *
-   * Reference videos (3-30s each, 30s combined with element videos), referenced as @Video1, @Video2, ... (max 5).
+   * Characters/objects, referenced as @Element1, @Element2, ... (max 7). Up to 3 elements may carry a voice_id and up to 3 may be video elements.
    */
-  video_urls?: Array<string> | unknown;
+  elements?: Array<KlingV4Element> | unknown;
   /**
    * Aspect Ratio
    *
    * Aspect ratio of the generated video. 'auto' adapts it to the references.
    */
-  aspect_ratio?: 'auto' | '16:9' | '9:16' | '1:1' | '21:9';
+  aspect_ratio?: 'auto' | '16:9' | '9:16' | '1:1' | '4:3' | '3:4' | '21:9';
   /**
-   * Resolution
+   * Keep Audio
    *
-   * Output resolution.
+   * Keep the original audio of the first reference video (@Video1) instead of generating new audio. Cannot be combined with voices.
    */
-  resolution?: '720p' | '1080p';
+  keep_audio?: boolean;
   /**
    * Start Image Url
    *
    * Optional image to use as the first frame. Counts toward the image reference limit.
    */
   start_image_url?: string | unknown;
+  /**
+   * Duration
+   *
+   * Video duration in seconds (3-30).
+   */
+  duration?: number;
+  /**
+   * Hdr
+   *
+   * Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.
+   */
+  hdr?: boolean;
+  /**
+   * Video Urls
+   *
+   * Reference videos (3-30s each, 30s combined with element videos), referenced as @Video1, @Video2, ... (max 5).
+   */
+  video_urls?: Array<string> | unknown;
+  /**
+   * Image Urls
+   *
+   * Reference images, referenced as @Image1, @Image2, ... (max 10).
+   */
+  image_urls?: Array<string> | unknown;
+  /**
+   * Multi Prompt
+   *
+   * Per-shot prompts for multi-shot generation. The video duration is the sum of the shot durations.
+   */
+  multi_prompt?: Array<KlingV4Shot> | unknown;
+  /**
+   * Resolution
+   *
+   * Output resolution.
+   */
+  resolution?: '720p' | '1080p' | '4k';
 };
 
 /**
@@ -1554,17 +2025,17 @@ export type V4ReferenceToVideoOutput = {
  */
 export type KlingV4Element = {
   /**
-   * Frontal Image Url
-   *
-   * The frontal image of the element (main view).
-   */
-  frontal_image_url?: string | unknown;
-  /**
    * Voice Id
    *
    * Voice bound to this element. Create one with https://fal.ai/models/fal-ai/kling-video/create-voice
    */
   voice_id?: string | unknown;
+  /**
+   * Frontal Image Url
+   *
+   * The frontal image of the element (main view).
+   */
+  frontal_image_url?: string | unknown;
   /**
    * Reference Image Urls
    *
@@ -1584,17 +2055,17 @@ export type KlingV4Element = {
  */
 export type V4TextToVideoInput = {
   /**
+   * Resolution
+   *
+   * Output resolution.
+   */
+  resolution?: '720p' | '1080p' | '4k';
+  /**
    * Prompt
    *
    * Text prompt. Either prompt or multi_prompt must be provided.
    */
   prompt?: string | unknown;
-  /**
-   * Aspect Ratio
-   *
-   * Aspect ratio of the generated video.
-   */
-  aspect_ratio?: '16:9' | '9:16' | '1:1' | '21:9';
   /**
    * Duration
    *
@@ -1608,11 +2079,17 @@ export type V4TextToVideoInput = {
    */
   multi_prompt?: Array<KlingV4Shot> | unknown;
   /**
-   * Resolution
+   * Hdr
    *
-   * Output resolution.
+   * Whether to output 10-bit HDR instead of SDR. Supported at 1080p and 4k only, and billed on top of the base rate.
    */
-  resolution?: '720p' | '1080p';
+  hdr?: boolean;
+  /**
+   * Aspect Ratio
+   *
+   * Aspect ratio of the generated video.
+   */
+  aspect_ratio?: '16:9' | '9:16' | '1:1' | '4:3' | '3:4' | '21:9';
 };
 
 /**
@@ -1627,29 +2104,11 @@ export type V4TextToVideoOutput = {
  */
 export type H3MaxReferenceToVideoInput = {
   /**
-   * Enable Safety Checker
+   * Prompt
    *
-   * If set to true, the safety checker will be enabled.
+   * Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.
    */
-  enable_safety_checker?: boolean;
-  /**
-   * Target Audio URL
-   *
-   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI.
-   */
-  target_audio_url?: string | unknown;
-  /**
-   * Aspect Ratio
-   *
-   * The aspect ratio of the generated video.
-   */
-  aspect_ratio?: 'adaptive' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-  /**
-   * Resolution
-   *
-   * The native generation resolution, or 1080P latent refinement from a native 768P source.
-   */
-  resolution?: '480P' | '768P' | '1080P';
+  prompt: string;
   /**
    * Prompt Expansion Mode
    *
@@ -1657,47 +2116,41 @@ export type H3MaxReferenceToVideoInput = {
    */
   prompt_expansion_mode: string;
   /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video.
+   */
+  aspect_ratio?: 'adaptive' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
    * Reference Audio URLs
    *
    * URLs of reference audio clips (2-15 seconds each, combined duration at most 15 seconds), referenced in the prompt as Audio 1, Audio 2, and so on. Images, videos, and audio can be provided individually or together. Reference images, videos, and audio clips must add up to at most 12 files.
    */
   reference_audio_urls?: Array<string>;
   /**
-   * Start Image URL
+   * Target Audio URL
    *
-   * Optional URL of the image to use as the first frame. The video opens exactly on this image while the references keep the subjects consistent; the output canvas follows this image.
+   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Cannot be combined with reference audio. Longer clips are trimmed to the generated video's length, keeping the beginning; shorter clips are padded with silence. The clip is resampled to 32 kHz stereo and replaces the output soundtrack without changing playback speed. Accepts an HTTP(S) URL or a base64 data URI.
    */
-  image_url?: string | unknown;
+  target_audio_url?: string | unknown;
   /**
-   * Prompt
+   * Enable Safety Checker
    *
-   * Text prompt for video generation. Refer to reference assets by their modality and order in the reference lists: Image 1, Image 2, Video 1, Audio 1, and so on.
+   * If set to true, the safety checker will be enabled.
    */
-  prompt: string;
+  enable_safety_checker?: boolean;
   /**
-   * Sync Mode
+   * Resolution
    *
-   * Return the generated video as base64 instead of a CDN URL.
+   * The native generation resolution, or 1080P latent refinement from a native 768P source.
    */
-  sync_mode?: boolean;
+  resolution?: '480P' | '768P' | '1080P';
   /**
    * Middle Image
    *
    * Optional image to guide the video at middle_frame_time. Requires start and end images and native 480P or 768P resolution.
    */
   middle_image_url?: string | unknown;
-  /**
-   * Seed
-   *
-   * Random seed. A random seed is selected when omitted.
-   */
-  seed?: number | unknown;
-  /**
-   * Time (seconds)
-   *
-   * Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url.
-   */
-  middle_frame_time?: number | unknown;
   /**
    * Reference Video URLs
    *
@@ -1711,23 +2164,47 @@ export type H3MaxReferenceToVideoInput = {
    */
   reference_image_urls?: Array<string>;
   /**
-   * Duration
-   *
-   * Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.
-   */
-  duration?: number;
-  /**
    * Reference Conditions
    *
    * Ordered reference list; cross-modality order is semantic and is preserved end-to-end. Do not combine with reference_*_urls.
    */
   reference_conditions?: Array<ReferenceCondition>;
   /**
+   * Start Image URL
+   *
+   * Optional URL of the image to use as the first frame. The video opens exactly on this image while the references keep the subjects consistent; the output canvas follows this image.
+   */
+  image_url?: string | unknown;
+  /**
    * End Image URL
    *
    * Optional URL of the image to use as the last frame. The video ends exactly on this image.
    */
   end_image_url?: string | unknown;
+  /**
+   * Time (seconds)
+   *
+   * Target time for the middle image, in seconds from the start. Rounded to the nearest frame at 24 fps; it must fall strictly between the first and last frames of the requested duration. Requires middle_image_url.
+   */
+  middle_frame_time?: number | unknown;
+  /**
+   * Seed
+   *
+   * Random seed. A random seed is selected when omitted.
+   */
+  seed?: number | unknown;
+  /**
+   * Duration
+   *
+   * Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.
+   */
+  duration?: number;
+  /**
+   * Sync Mode
+   *
+   * Return the generated video as base64 instead of a CDN URL.
+   */
+  sync_mode?: boolean;
 };
 
 /**
@@ -1735,19 +2212,17 @@ export type H3MaxReferenceToVideoInput = {
  */
 export type H3MaxReferenceToVideoOutput = {
   /**
+   * Expanded Prompt
+   *
+   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
+   */
+  expanded_prompt?: string | unknown;
+  /**
    * Seed
    *
    * Base seed for reproducing the generation.
    */
   seed: number;
-  /**
-   * Timings
-   *
-   * Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend. Null on routes that do not report backend timings.
-   */
-  timings?: {
-    [key: string]: number;
-  } | unknown;
   video: File;
   /**
    * Reference Tokens
@@ -1756,11 +2231,13 @@ export type H3MaxReferenceToVideoOutput = {
    */
   reference_tokens?: number | unknown;
   /**
-   * Expanded Prompt
+   * Timings
    *
-   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
+   * Timing breakdown in seconds. 'inference' is the DiT denoising time on the GPU backend. Null on routes that do not report backend timings.
    */
-  expanded_prompt?: string | unknown;
+  timings?: {
+    [key: string]: number;
+  } | unknown;
 };
 
 /**
@@ -1770,17 +2247,17 @@ export type H3MaxReferenceToVideoOutput = {
  */
 export type ReferenceCondition = {
   /**
-   * Url
-   *
-   * URL of the reference media.
-   */
-  url: string;
-  /**
    * Type
    *
    * Reference modality. Cross-modality list order is semantic.
    */
   type: 'image' | 'video' | 'audio';
+  /**
+   * Url
+   *
+   * URL of the reference media.
+   */
+  url: string;
 };
 
 /**
@@ -1790,41 +2267,11 @@ export type ReferenceCondition = {
  */
 export type H3MaxTextToVideoInput = {
   /**
-   * Sync Mode
+   * Prompt
    *
-   * Return the generated video as base64 instead of a CDN URL.
+   * Text prompt for video generation
    */
-  sync_mode?: boolean;
-  /**
-   * Seed
-   *
-   * Random seed. A random seed is selected when omitted.
-   */
-  seed?: number | unknown;
-  /**
-   * Enable Safety Checker
-   *
-   * If set to true, the safety checker will be enabled.
-   */
-  enable_safety_checker?: boolean;
-  /**
-   * Aspect Ratio
-   *
-   * The aspect ratio of the generated video.
-   */
-  aspect_ratio?: '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
-  /**
-   * Target Audio URL
-   *
-   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI.
-   */
-  target_audio_url?: string | unknown;
-  /**
-   * Resolution
-   *
-   * The native generation resolution, or 1080P latent refinement from a native 768P source.
-   */
-  resolution?: '480P' | '768P' | '1080P';
+  prompt: string;
   /**
    * Prompt Expansion Mode
    *
@@ -1832,23 +2279,60 @@ export type H3MaxTextToVideoInput = {
    */
   prompt_expansion_mode: string;
   /**
+   * Aspect Ratio
+   *
+   * The aspect ratio of the generated video.
+   */
+  aspect_ratio?: '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /**
+   * Enable Safety Checker
+   *
+   * If set to true, the safety checker will be enabled.
+   */
+  enable_safety_checker?: boolean;
+  /**
+   * Target Audio URL
+   *
+   * Optional URL of an audio clip at least 2 seconds long (maximum 15 MB) to pin to the generated soundtrack. Longer clips are trimmed to the generated video's length, keeping the beginning. The original audio replaces the output soundtrack, padded with silence if shorter than the video, without changing playback speed. Exceptionally high sample rates may be resampled to 96 kHz. Accepts an HTTP(S) URL or a base64 data URI.
+   */
+  target_audio_url?: string | unknown;
+  /**
+   * Seed
+   *
+   * Random seed. A random seed is selected when omitted.
+   */
+  seed?: number | unknown;
+  /**
+   * Resolution
+   *
+   * The native generation resolution, or 1080P latent refinement from a native 768P source.
+   */
+  resolution?: '480P' | '768P' | '1080P';
+  /**
    * Duration
    *
    * Video length in seconds. The output can run up to about 0.7 s longer than requested. Use at least 2 s with target_audio_url.
    */
   duration?: number;
   /**
-   * Prompt
+   * Sync Mode
    *
-   * Text prompt for video generation
+   * Return the generated video as base64 instead of a CDN URL.
    */
-  prompt: string;
+  sync_mode?: boolean;
 };
 
 /**
  * TurboTextToVideoHailuo03Output
  */
 export type H3MaxTextToVideoOutput = {
+  /**
+   * Expanded Prompt
+   *
+   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
+   */
+  expanded_prompt?: string | unknown;
+  video: File;
   /**
    * Timings
    *
@@ -1857,13 +2341,6 @@ export type H3MaxTextToVideoOutput = {
   timings?: {
     [key: string]: number;
   } | unknown;
-  video: File;
-  /**
-   * Expanded Prompt
-   *
-   * The prompt after expansion, as sent to the model. Null when prompt expansion was disabled, left the prompt unchanged, or was performed internally by MiniMax's hosted API.
-   */
-  expanded_prompt?: string | unknown;
 };
 
 export type GetXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdStatusData = {
@@ -1904,15 +2381,47 @@ export type PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelData =
   url: '/xai/grok-imagine-video/v1.5/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelError = PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelErrors[keyof PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutXaiGrokImagineVideoV15ImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -1993,15 +2502,47 @@ export type PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelData
   url: '/google/gemini-omni-flash/v1.2/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelError = PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelErrors[keyof PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutGoogleGeminiOmniFlashV12ImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2082,15 +2623,47 @@ export type PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelData = {
   url: '/fal-ai/kling-video/v3/pro/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelError = PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelErrors[keyof PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutFalAiKlingVideoV3ProImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2171,15 +2744,47 @@ export type PutKlingV4ImageToVideoRequestsByRequestIdCancelData = {
   url: '/kling/v4/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutKlingV4ImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutKlingV4ImageToVideoRequestsByRequestIdCancelError = PutKlingV4ImageToVideoRequestsByRequestIdCancelErrors[keyof PutKlingV4ImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutKlingV4ImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2260,15 +2865,47 @@ export type PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelData = {
   url: '/minimax/h3-max/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelError = PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelErrors[keyof PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutMinimaxH3MaxImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2349,15 +2986,47 @@ export type PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCan
   url: '/bytedance/seedance-2.0/enterprise/v2/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20EnterpriseV2ImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2438,15 +3107,47 @@ export type PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelData = {
   url: '/bytedance/seedance-2.5/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance25ImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2489,6 +3190,127 @@ export type GetBytedanceSeedance25ImageToVideoRequestsByRequestIdResponses = {
 
 export type GetBytedanceSeedance25ImageToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25ImageToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25ImageToVideoRequestsByRequestIdResponses];
 
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelErrors];
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was in the queue. fal removed it from the queue.
+   */
+  200: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
+  };
+};
+
+export type PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashImageToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashImageToVideoData = {
+  body: Seedance25FlashImageToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video';
+};
+
+export type PostBytedanceSeedance25FlashImageToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashImageToVideoResponse = PostBytedanceSeedance25FlashImageToVideoResponses[keyof PostBytedanceSeedance25FlashImageToVideoResponses];
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/image-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashImageToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashImageToVideoRequestsByRequestIdResponses];
+
 export type GetBytedanceSeedance20MiniImageToVideoRequestsByRequestIdStatusData = {
   body?: never;
   path: {
@@ -2527,15 +3349,47 @@ export type PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelData 
   url: '/bytedance/seedance-2.0/mini/image-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20MiniImageToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2616,15 +3470,47 @@ export type PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestI
   url: '/bytedance/seedance-2.0/enterprise/v2/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20EnterpriseV2ReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2705,15 +3591,47 @@ export type PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCanc
   url: '/bytedance/seedance-2.0/enterprise/v2/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20EnterpriseV2TextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2794,15 +3712,47 @@ export type PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelData 
   url: '/bytedance/seedance-2.5/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance25ReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2883,15 +3833,47 @@ export type PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelData = {
   url: '/bytedance/seedance-2.5/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance25TextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -2934,6 +3916,248 @@ export type GetBytedanceSeedance25TextToVideoRequestsByRequestIdResponses = {
 
 export type GetBytedanceSeedance25TextToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25TextToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25TextToVideoRequestsByRequestIdResponses];
 
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelErrors];
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was in the queue. fal removed it from the queue.
+   */
+  200: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
+  };
+};
+
+export type PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashReferenceToVideoData = {
+  body: Seedance25FlashReferenceToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video';
+};
+
+export type PostBytedanceSeedance25FlashReferenceToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashReferenceToVideoResponse = PostBytedanceSeedance25FlashReferenceToVideoResponses[keyof PostBytedanceSeedance25FlashReferenceToVideoResponses];
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/reference-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashReferenceToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashReferenceToVideoRequestsByRequestIdResponses];
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: {
+    /**
+     * Whether to include logs (`1`) in the response or not (`0`).
+     */
+    logs?: number;
+  };
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}/status';
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponse = GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses[keyof GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdStatusResponses];
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}/cancel';
+};
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelErrors];
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses = {
+  /**
+   * The request was in the queue. fal removed it from the queue.
+   */
+  200: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
+  };
+};
+
+export type PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponse = PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses[keyof PutBytedanceSeedance25FlashTextToVideoRequestsByRequestIdCancelResponses];
+
+export type PostBytedanceSeedance25FlashTextToVideoData = {
+  body: Seedance25FlashTextToVideoInput;
+  path?: never;
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video';
+};
+
+export type PostBytedanceSeedance25FlashTextToVideoResponses = {
+  /**
+   * The request status.
+   */
+  200: QueueStatus;
+};
+
+export type PostBytedanceSeedance25FlashTextToVideoResponse = PostBytedanceSeedance25FlashTextToVideoResponses[keyof PostBytedanceSeedance25FlashTextToVideoResponses];
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdData = {
+  body?: never;
+  path: {
+    /**
+     * Request ID
+     */
+    request_id: string;
+  };
+  query?: never;
+  url: '/bytedance/seedance-2.5/flash/text-to-video/requests/{request_id}';
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses = {
+  /**
+   * Result of the request.
+   */
+  200: Seedance25FlashTextToVideoOutput;
+};
+
+export type GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponse = GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses[keyof GetBytedanceSeedance25FlashTextToVideoRequestsByRequestIdResponses];
+
 export type GetBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdStatusData = {
   body?: never;
   path: {
@@ -2972,15 +4196,47 @@ export type PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelD
   url: '/bytedance/seedance-2.0/mini/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20MiniReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3061,15 +4317,47 @@ export type PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelData =
   url: '/bytedance/seedance-2.0/mini/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelError = PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelErrors[keyof PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutBytedanceSeedance20MiniTextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3150,15 +4438,47 @@ export type PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancel
   url: '/google/gemini-omni-flash/v1.2/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelError = PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutGoogleGeminiOmniFlashV12ReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3239,15 +4559,47 @@ export type PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelData 
   url: '/google/gemini-omni-flash/v1.2/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelError = PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelErrors[keyof PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutGoogleGeminiOmniFlashV12TextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3328,15 +4680,47 @@ export type PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelData
   url: '/fal-ai/kling-video/o3/pro/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelError = PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutFalAiKlingVideoO3ProReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3417,15 +4801,47 @@ export type PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelData = {
   url: '/fal-ai/kling-video/o3/pro/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelError = PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelErrors[keyof PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutFalAiKlingVideoO3ProTextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3506,15 +4922,47 @@ export type PutKlingV4ReferenceToVideoRequestsByRequestIdCancelData = {
   url: '/kling/v4/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutKlingV4ReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutKlingV4ReferenceToVideoRequestsByRequestIdCancelError = PutKlingV4ReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutKlingV4ReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutKlingV4ReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3595,15 +5043,47 @@ export type PutKlingV4TextToVideoRequestsByRequestIdCancelData = {
   url: '/kling/v4/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutKlingV4TextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutKlingV4TextToVideoRequestsByRequestIdCancelError = PutKlingV4TextToVideoRequestsByRequestIdCancelErrors[keyof PutKlingV4TextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutKlingV4TextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3684,15 +5164,47 @@ export type PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelData = {
   url: '/minimax/h3-max/reference-to-video/requests/{request_id}/cancel';
 };
 
+export type PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelError = PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelErrors[keyof PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelErrors];
+
 export type PutMinimaxH3MaxReferenceToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 
@@ -3773,15 +5285,47 @@ export type PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelData = {
   url: '/minimax/h3-max/text-to-video/requests/{request_id}/cancel';
 };
 
+export type PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelErrors = {
+  /**
+   * The request is already complete.
+   */
+  400: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'ALREADY_COMPLETED';
+  };
+  /**
+   * The request was not found, or you do not have access to it.
+   */
+  404: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'NOT_FOUND';
+  };
+};
+
+export type PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelError = PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelErrors[keyof PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelErrors];
+
 export type PutMinimaxH3MaxTextToVideoRequestsByRequestIdCancelResponses = {
   /**
-   * The request was cancelled.
+   * The request was in the queue. fal removed it from the queue.
    */
   200: {
     /**
-     * Whether the request was cancelled successfully.
+     * The result of the cancel request.
      */
-    success?: boolean;
+    status: 'OK';
+  };
+  /**
+   * The request is in progress. fal sent a cancellation signal to the runner.
+   */
+  202: {
+    /**
+     * The result of the cancel request.
+     */
+    status: 'CANCELLATION_REQUESTED';
   };
 };
 

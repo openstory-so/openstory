@@ -181,10 +181,16 @@ describe('buildModelInput', () => {
         '1080p'
       );
       expect(build('seedance_v2', { resolution: '4k' }).resolution).toBe('4k');
-      // Seedance 2.5 stops at 1080p — a 4K ask lands there, not on a 422.
       expect(build('seedance_v2_5', { resolution: '4k' }).resolution).toBe(
-        '1080p'
+        '4k'
       );
+      // Flash stops at 720p — a higher ask lands there, not on a 422.
+      expect(
+        build('seedance_v2_5_flash', { resolution: '4k' }).resolution
+      ).toBe('720p');
+      expect(
+        build('seedance_v2_5_flash', { resolution: '1080p' }).resolution
+      ).toBe('720p');
       // H3 Max spells its only HD tier '768P'.
       expect(build('minimax_h3_max', { resolution: '720p' }).resolution).toBe(
         '768P'
@@ -259,6 +265,7 @@ describe('buildModelInput', () => {
       ],
       seedance_v2: Array.from({ length: 12 }, (_, i) => String(i + 4)),
       seedance_v2_5: Array.from({ length: 27 }, (_, i) => String(i + 4)),
+      seedance_v2_5_flash: Array.from({ length: 27 }, (_, i) => String(i + 4)),
       seedance_v2_mini: Array.from({ length: 12 }, (_, i) => String(i + 4)),
       minimax_h3_max: Array.from({ length: 15 }, (_, i) => i + 1),
       gemini_omni_flash: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],

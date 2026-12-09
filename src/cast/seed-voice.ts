@@ -15,7 +15,7 @@ import { generateId } from '@/platform/id';
 const SEED_VOICE_PREFIX = 'seed:';
 
 /** The model every Seed voice is made and recorded with. */
-export const SEED_AUDIO_MODEL = 'seed-audio-1.0';
+export const SEED_AUDIO_MODEL = 'dola-seed-audio-1-5-261128';
 
 /**
  * Range reads per new Seed voice. Each take is a different person reading the

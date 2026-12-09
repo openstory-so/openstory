@@ -18,7 +18,7 @@
  * Imagine by ~59x (#1069), and third-party resale rates for these models vary
  * two-fold. Confirm each rate against a real BytePlus invoice before leaning
  * on it, and re-date this line when bumping. (Seedance re-read **2026-08-19**
- * for the 2.5 bump.)
+ * for the 2.5 bump. Flash re-read **2026-12-10**.)
  */
 
 import { micros } from './money';
@@ -54,6 +54,13 @@ export const BYTEPLUS_RATE_CARD: Record<string, EffectiveFalPricing> = {
   // resolution or the reference modes change.
   'dreamina-seedance-2-5-260628': {
     unitPrice: micros(10_700),
+    unit: '1000 tokens',
+  },
+  // Seedance 2.5 Flash — $7.00 per 1M tokens for 480p/720p without video
+  // input ($4.30 with). Same no-video-input over-estimate as 2.5. A 480p
+  // 16:9 5s clip is $0.34. Read 2026-12-10. Flash has no 1080p tier.
+  'dreamina-seedance-2-5-flash-261115': {
+    unitPrice: micros(7_000),
     unit: '1000 tokens',
   },
   // Seedance 2.0 — $7.00 per 1M tokens without video input ($4.30 with).

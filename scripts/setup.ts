@@ -54,14 +54,9 @@ const AI_KEYS = [
     hint: 'Get one at: https://elevenlabs.io/app/settings/api-keys (Enter to skip)',
   },
   {
-    key: 'SEED_SPEECH_API_KEY',
-    needs: 'ELEVENLABS_API_KEY',
-    message: 'BytePlus Seed Speech API key — Seed Audio character voices',
-    hint: 'Optional: https://console.byteplus.com/voice/new/setting/apikeys (Enter to skip)',
-  },
-  {
     key: 'ARK_API_KEY',
-    message: 'BytePlus Ark API key — Seedance & Seedream direct from BytePlus',
+    message:
+      'BytePlus Ark API key — Seedance, Seedream, and Seed Audio from BytePlus',
     hint: 'Optional, ap-southeast only: https://console.byteplus.com/ark (Enter to skip)',
   },
   {
