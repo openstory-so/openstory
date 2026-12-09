@@ -167,8 +167,8 @@ export type ReferenceUsability =
    *
    * `tooLong` / `tooShort` are models that take this KIND of file but not
    * this length, kept apart so the summary can name them: a list naming only
-   * the models that fit read as "only Seedance 2.5 takes clips" for a 15.05s
-   * file that four other models take at 15s or less.
+   * the models that fit read as "only Seedance 2.5 and Flash take clips" for
+   * a 15.05s file that the others take at 15s or less.
    */
   | {
       level: 'limited';
