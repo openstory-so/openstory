@@ -56,7 +56,9 @@ describe('recordCheckedTake', () => {
     const headers = new Headers(calls[0]?.init?.headers);
     expect(headers.get('Authorization')).toBe('Bearer ark-key');
     expect(headers.has('X-Api-Key')).toBe(false);
-    const body = JSON.parse(String(calls[0]?.init?.body));
+    const raw = calls[0]?.init?.body;
+    if (typeof raw !== 'string') throw new Error('expected a string body');
+    const body = JSON.parse(raw);
     expect(body.model).toBe(SEED_AUDIO_MODEL);
     expect(body.watermark).toBe(false);
     expect(body.output_format).toBe('wav');
