@@ -732,7 +732,7 @@ version — an edit, a regeneration, a token rename — re-stales it too. A resc
 rewrite (soften, shorten) is the exception by construction: the clip's
 manifest pins the rewrite, and the rewrite takes the selection only with that
 clip's promote. The TTS model follows the voice
-(`eleven_v3` for an ElevenLabs voice, `seed-audio-1.0` for a Seed voice,
+(`eleven_v3` for an ElevenLabs voice, `dola-seed-audio-1-5-261128` for a Seed voice,
 #1765), so it moves only when the voice does.
 
 A lip-sync (#2263) is its own video version (`source: 'lipsync'`) under the

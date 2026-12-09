@@ -594,21 +594,24 @@ describe('buildPackedMotionPrompt', () => {
     expect(packed.prompt).not.toContain('Single continuous shot, no cuts.');
   });
 
-  it('Seedance 2.5 packs Shot N (timestamps) as paragraphs, no cut to', () => {
-    const packed = buildPackedMotionPrompt({
-      shots: [shot('opens the door', 4), shot('the hallway beyond', 6)],
-      model: 'seedance_v2_5',
-    });
-    expect(packed.prompt).toContain('Shot 1 (0-4s): opens the door');
-    expect(packed.prompt).toContain('Shot 2 (4-10s): the hallway beyond');
-    expect(packed.prompt).toContain(
-      'Shot 1 (0-4s): opens the door\n\nShot 2 (4-10s): the hallway beyond'
-    );
-    expect(packed.prompt).not.toContain('cut to');
-    expect(packed.prompt).toContain(
-      'No BGM; generate only environmental sounds and action sounds.'
-    );
-  });
+  it.each(['seedance_v2_5', 'seedance_v2_5_flash'] as const)(
+    '%s packs Shot N (timestamps) as paragraphs, no cut to',
+    (model) => {
+      const packed = buildPackedMotionPrompt({
+        shots: [shot('opens the door', 4), shot('the hallway beyond', 6)],
+        model,
+      });
+      expect(packed.prompt).toContain('Shot 1 (0-4s): opens the door');
+      expect(packed.prompt).toContain('Shot 2 (4-10s): the hallway beyond');
+      expect(packed.prompt).toContain(
+        'Shot 1 (0-4s): opens the door\n\nShot 2 (4-10s): the hallway beyond'
+      );
+      expect(packed.prompt).not.toContain('cut to');
+      expect(packed.prompt).toContain(
+        'No BGM; generate only environmental sounds and action sounds.'
+      );
+    }
+  );
 
   it('H3 Max uses a timed shot list', () => {
     const packed = buildPackedMotionPrompt({

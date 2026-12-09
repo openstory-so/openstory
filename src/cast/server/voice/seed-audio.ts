@@ -1,24 +1,20 @@
 /**
- * Seed Audio 1.0 on BytePlus Seed Speech (#1765) — one non-streaming call:
+ * Seed Audio 1.5 on BytePlus ModelArk (#1765, #2467) — one call:
  * a text prompt, up to three reference clips (`@Audio1`…), one WAV back.
  *
- * Every take is transcribed and each line found in what was heard
- * (`take-check.ts`); the transcription's word timings are what a take is
- * split and trimmed by. Not Seed's own subtitles: they run adjacent lines
- * together into one timed word, so a line break inside a take is lost
- * (#1803: off by up to 2.3 s).
+ * `POST /api/v3/contents/generations` with the Ark key. The speaker stem is
+ * downloaded; Scribe finds each line (`take-check.ts`). Seed subtitles are
+ * not requested: they run adjacent lines together (#1803).
  *
- * Limits (all seen in testing): 3 references, each ≤ 30 s and ≤ 10 MB; 120 s
- * of audio; a 3,000-character prompt; a per-account QPS cap, paced by the
- * BytePlus governor. Billing is `original_duration`, trailing silence
- * included.
+ * Product limits stay at 3 references, 120 s and a 3,000-character prompt.
+ * The account QPS cap is paced by `acquireSeedSpeechToken`. Billing is
+ * `usage.duration_ms`, the original length before speech-rate.
  */
 
 import { SEED_AUDIO_MODEL } from '@/cast/seed-voice';
 import { acquireSeedSpeechToken } from '@/models/server/byteplus-governor';
 import { getSeedSpeechBaseUrl } from '@/models/server/seed-speech-config';
-import { base64ToBytes, bytesToBase64 } from '@/platform/base64';
-import { generateId } from '@/platform/id';
+import { bytesToBase64 } from '@/platform/base64';
 import { honestDataSize } from '@/motion/server/pad-dialogue-audio';
 import { transcribeSpeech } from './elevenlabs-voice';
 import { checkParts, type PartsCheck } from './take-check';
@@ -36,16 +32,35 @@ export const SEED_BOOTH_PROMPT =
 
 type SeedAudioResult = {
   wav: Uint8Array<ArrayBuffer>;
-  /** Seconds billed (`original_duration`). */
+  /** Seconds billed (`usage.duration_ms`). */
   billedSeconds: number;
 };
 
+type SeedAudioTrack = { url?: string; type?: string };
+
 type SeedResponse = {
-  code?: number;
   message?: string;
-  audio?: string;
-  original_duration?: number;
+  error?: { message?: string; code?: string };
+  content?: { audios?: SeedAudioTrack[] };
+  usage?: { duration_ms?: number };
 };
+
+function referenceDataUrl(bytes: Uint8Array): string {
+  const wav =
+    bytes.length >= 4 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46;
+  const mime = wav ? 'audio/wav' : 'audio/mpeg';
+  return `data:${mime};base64,${bytesToBase64(bytes)}`;
+}
+
+function speakerUrl(audios: readonly SeedAudioTrack[]): string | undefined {
+  const speaker = audios.find((track) => track.type === 'speaker' && track.url);
+  if (speaker?.url) return speaker.url;
+  return audios.find((track) => track.url)?.url;
+}
 
 async function seedAudio(input: {
   apiKey: string;
@@ -55,42 +70,59 @@ async function seedAudio(input: {
 }): Promise<SeedAudioResult> {
   const body = JSON.stringify({
     model: SEED_AUDIO_MODEL,
-    text_prompt: input.prompt,
-    ...(input.references.length > 0 && {
-      references: input.references.map((bytes) => ({
-        audio_data: bytesToBase64(bytes),
+    content: [
+      { type: 'text', text: input.prompt },
+      ...input.references.map((bytes) => ({
+        type: 'audio_url',
+        audio_url: { url: referenceDataUrl(bytes) },
+        role: 'reference_audio',
       })),
-    }),
+    ],
+    output_format: 'wav',
+    watermark: false,
     audio_config: {
-      format: 'wav',
       sample_rate: SAMPLE_RATE,
+      speech_rate: 0,
+      loudness_rate: 0,
+      pitch_rate: 0,
     },
   });
   for (let attempt = 0; ; attempt++) {
     await acquireSeedSpeechToken();
-    const res = await fetch(`${getSeedSpeechBaseUrl()}/api/v3/tts/create`, {
-      method: 'POST',
-      headers: {
-        'X-Api-Key': input.apiKey,
-        'X-Api-Request-Id': generateId(),
-        'Content-Type': 'application/json',
-      },
-      body,
-      signal: AbortSignal.timeout(240_000),
-    });
+    const res = await fetch(
+      `${getSeedSpeechBaseUrl()}/api/v3/contents/generations`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${input.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body,
+        signal: AbortSignal.timeout(240_000),
+      }
+    );
     const json: SeedResponse = await res.json<SeedResponse>().catch(() => ({}));
     if (res.status === 429 && attempt < QUOTA_RETRIES) {
       await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
       continue;
     }
-    if (!res.ok || !json.audio) {
-      throw new Error(
-        `Seed Audio ${res.status}${json.code ? ` ${json.code}` : ''}: ${json.message ?? 'no audio returned'}`
-      );
+    const url = speakerUrl(json.content?.audios ?? []);
+    if (!res.ok || !url) {
+      const detail = json.error?.message ?? json.message ?? 'no audio returned';
+      const code = json.error?.code ? ` ${json.error.code}` : '';
+      throw new Error(`Seed Audio ${res.status}${code}: ${detail}`);
     }
-    const wav = base64ToBytes(json.audio);
+    const audio = await fetch(url, { signal: AbortSignal.timeout(240_000) });
+    if (!audio.ok) {
+      throw new Error(`Seed Audio download ${audio.status}`);
+    }
+    const wav = new Uint8Array(await audio.arrayBuffer());
     honestDataSize(wav);
-    return { wav, billedSeconds: json.original_duration ?? 0 };
+    const ms = json.usage?.duration_ms;
+    return {
+      wav,
+      billedSeconds: typeof ms === 'number' ? ms / 1000 : 0,
+    };
   }
 }
 

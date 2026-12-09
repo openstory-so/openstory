@@ -25,6 +25,24 @@ describe('buildBytePlusVideoRequest', () => {
     expect(request.modelId).toBe('dreamina-seedance-2-5-260628');
   });
 
+  it('clamps a Flash ask above 720p', () => {
+    expect(buildBytePlusVideoRequest(base, 'seedance_v2_5_flash').modelId).toBe(
+      'dreamina-seedance-2-5-flash-261115'
+    );
+    expect(
+      buildBytePlusVideoRequest(
+        { ...base, resolution: '1080p' },
+        'seedance_v2_5_flash'
+      ).size
+    ).toBe('adaptive_720p');
+    expect(
+      buildBytePlusVideoRequest(
+        { ...base, resolution: '4k' },
+        'seedance_v2_5_flash'
+      ).size
+    ).toBe('adaptive_720p');
+  });
+
   it('uses adaptive size so first-frame jobs follow the still', () => {
     expect(buildBytePlusVideoRequest(base, 'seedance_v2_5').size).toBe(
       'adaptive_720p'

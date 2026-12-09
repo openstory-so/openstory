@@ -4,16 +4,17 @@
  * spend is unaudited by the fal reconcile.
  *
  * RATE IS ADVERTISED, NOT BILL-VERIFIED. Read off
- * https://docs.byteplus.com/en/docs/byteplusvoice/audiopricing on
- * **2026-09-23**: Seed Audio 1.0 pay-as-you-go is $0.15 per minute
- * ($0.0025 per second), billed on the model's `original_duration`, which
- * includes trailing silence. Confirm against a BytePlus bill and re-date.
+ * the BytePlus ModelArk price table on **2026-12-10**: Seed Audio 1.5
+ * text-to-audio and reference-to-audio without video are $0.15 per minute
+ * ($0.0025 per second), billed on `usage.duration_ms` (the original length,
+ * before speech-rate). Speech rate 0, so that matches the file. With-video
+ * is $0.90/min and is not what we send. Confirm against a BytePlus bill.
  */
 
 import { micros, multiplyMicros, type Microdollars } from './money';
 import type { EffectiveFalPricing } from '@/billing/server/fal-pricing-live';
 
-/** Billing id for Seed Audio 1.0 on Seed Speech. */
+/** Billing id for Seed Audio. The model id is stamped on the take, not here. */
 export const SEED_AUDIO_ENDPOINT = 'seed-audio';
 
 const SEED_AUDIO_PER_SECOND = micros(2_500);

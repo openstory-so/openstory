@@ -17,10 +17,10 @@ const EXPECTED_PER_SECOND: Partial<
 > = {
   grok_imagine_video_1_5: { '720p': 0.14, '1080p': 0.25 },
   gemini_omni_flash: { '720p': 0.0819, '1080p': 0.1229, '4k': 0.2457 },
-  kling_v4: { '720p': 0.157, '1080p': 0.235 },
+  kling_v4: { '720p': 0.157, '1080p': 0.235, '4k': 0.549 },
   minimax_h3_max: { '720p': 0.056, '1080p': 0.112 },
   seedance_v2_mini: { '720p': 0.1547 },
-  seedance_v2_5: { '720p': 0.473, '1080p': 1.164 },
+  seedance_v2_5: { '720p': 0.473, '1080p': 1.164, '4k': 1.84 },
 };
 
 /** A busy endpoint: an observed median that knows nothing about tiers. */

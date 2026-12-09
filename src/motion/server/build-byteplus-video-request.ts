@@ -54,6 +54,12 @@ import { warnLongPrompt } from '@/models/prompt-length';
  */
 const BYTEPLUS_RESOLUTIONS = ['480p', '720p', '1080p', '4k'] as const;
 
+/** Flash rejects 1080p and 4k. The shared list stays, so 2.5 can still ask for 4k. */
+function byteplusResolutions(model: ImageToVideoModel): readonly string[] {
+  if (model === 'seedance_v2_5_flash') return ['480p', '720p'];
+  return BYTEPLUS_RESOLUTIONS;
+}
+
 /** One entry of the Ark prompt-parts array. */
 type BytePlusPromptPart =
   | { type: 'text'; content: string }
@@ -141,7 +147,10 @@ export function buildBytePlusVideoRequest(
   const resolution = options.draft
     ? DRAFT_RESOLUTION
     : ((options.resolution &&
-        pickVideoResolution(BYTEPLUS_RESOLUTIONS, options.resolution)) ??
+        pickVideoResolution(
+          byteplusResolutions(modelKey),
+          options.resolution
+        )) ??
       '720p');
   const startFrameUrl = options.imageUrl;
   const pinsStartFrame = Boolean(startFrameUrl) && references.length === 0;

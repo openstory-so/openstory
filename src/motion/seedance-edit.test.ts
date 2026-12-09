@@ -29,6 +29,7 @@ describe('seedance edit constraints (#2036)', () => {
     expect(ask({ prompt: null })).toBe(false);
     expect(ask({ hasInputVideo: false })).toBe(false);
     expect(ask({ model: 'seedance_v2' })).toBe(false);
+    expect(ask({ model: 'seedance_v2_5_flash' })).toBe(true);
     // fal never sends an edit.
     expect(ask({ onArk: false })).toBe(false);
     // Studio edit mode needs no word.

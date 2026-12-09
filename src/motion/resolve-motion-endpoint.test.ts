@@ -169,6 +169,7 @@ describe('reference-only', () => {
   it.each([
     ['seedance_v2', 'bytedance/seedance-2.0/enterprise/v2/text-to-video'],
     ['seedance_v2_5', 'bytedance/seedance-2.5/text-to-video'],
+    ['seedance_v2_5_flash', 'bytedance/seedance-2.5/flash/text-to-video'],
     ['kling_v3_pro', 'fal-ai/kling-video/o3/pro/text-to-video'],
     ['minimax_h3_max', 'minimax/h3-max/text-to-video'],
     ['gemini_omni_flash', 'google/gemini-omni-flash/v1.2/text-to-video'],

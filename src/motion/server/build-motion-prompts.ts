@@ -326,7 +326,7 @@ export function buildPackedMotionPrompt({
     assembleOnePackedShot(shot, model, generateAudio, false, true)
   );
   const list = formatPackedShotList(model, shots, bodies);
-  if (model === 'seedance_v2_5') {
+  if (seedance25ShotList(model)) {
     // BytePlus 2.5: timestamps or Shot N, each shot its own paragraph.
     // 2.0 only follows shot numbers and uses `cut to`; 2.5 does not.
     // https://docs.byteplus.com/en/docs/ModelArk/2607689
@@ -437,6 +437,11 @@ function assembleOnePackedShot(
   return fallback;
 }
 
+/** 2.5 and Flash use timestamps. 2.0 and Mini use `cut to`. */
+function seedance25ShotList(model: ImageToVideoModel): boolean {
+  return model === 'seedance_v2_5' || model === 'seedance_v2_5_flash';
+}
+
 function formatPackedShotList(
   model: ImageToVideoModel,
   shots: readonly PackedMotionPromptShot[],
@@ -455,7 +460,7 @@ function formatPackedShotList(
       start,
       dur
     );
-    if (model === 'seedance_v2_5') {
+    if (seedance25ShotList(model)) {
       return `Shot ${n} (${start}-${end}s): ${body}`;
     }
     if (model === 'minimax_h3_max') {

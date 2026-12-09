@@ -1,9 +1,9 @@
 /**
- * BytePlus Seed Speech env — Seed Audio 1.0 character voices and dialogue
- * (#1765).
+ * BytePlus Seed Audio 1.5 env — character voices and dialogue (#1765, #2467).
  *
- * Platform key only, like `ARK_API_KEY` / `ELEVENLABS_API_KEY`: no organization row,
- * no BYOK. Workflows spend it through
+ * 1.5 is ModelArk content generation, so it spends the platform Ark key
+ * (`ARK_API_KEY`), not the old OpenSpeech `SEED_SPEECH_API_KEY`. No
+ * organization row, no BYOK. Workflows spend it through
  * `scopedDb.credentials.resolveKey('seed-speech')`.
  *
  * A Seed voice also needs ElevenLabs — voice isolation cleans its reference
@@ -14,12 +14,13 @@
 import type { VoiceProvider } from '@/cast/seed-voice';
 import { getEnv } from '#env';
 import { optionalEnv } from '@/platform/server/env/environment';
+import { getArkApiKey } from './byteplus-config';
 import { isElevenLabsConfigured } from './elevenlabs-config';
 
-const DEFAULT_BASE_URL = 'https://voice.ap-southeast-1.bytepluses.com';
+const DEFAULT_BASE_URL = 'https://ark.ap-southeast.bytepluses.com';
 
 export function getSeedSpeechApiKey(): string | undefined {
-  return optionalEnv('SEED_SPEECH_API_KEY');
+  return getArkApiKey();
 }
 
 export function getSeedSpeechBaseUrl(): string {

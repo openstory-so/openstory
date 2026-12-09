@@ -6,7 +6,7 @@ import {
 
 describe('availableResolutions', () => {
   it('offers only what a video model can render', () => {
-    // Seedance 2.0 serves all three; Seedance 2.5 stops at 1080p.
+    // Seedance 2.0 and 2.5 serve all three; Grok stops at 1080p.
     expect(availableResolutions({ videoModels: ['seedance_v2'] })).toEqual([
       '720p',
       '1080p',
@@ -15,7 +15,11 @@ describe('availableResolutions', () => {
     expect(availableResolutions({ videoModels: ['seedance_v2_5'] })).toEqual([
       '720p',
       '1080p',
+      '4k',
     ]);
+    expect(
+      availableResolutions({ videoModels: ['grok_imagine_video_1_5'] })
+    ).toEqual(['720p', '1080p']);
     // H3 Max is the Turbo default; fal added 1080P (latent refinement from a
     // native 768P source) alongside 480P/768P.
     expect(availableResolutions({ videoModels: ['minimax_h3_max'] })).toEqual([
@@ -51,7 +55,7 @@ describe('availableResolutions', () => {
     expect(
       availableResolutions({
         imageModels: ['gpt_image_2'],
-        videoModels: ['seedance_v2_5'],
+        videoModels: ['grok_imagine_video_1_5'],
       })
     ).toEqual(['720p', '1080p', '4k']);
   });
@@ -68,9 +72,9 @@ describe('resolutionCeilingNote', () => {
     expect(
       resolutionCeilingNote('4k', {
         imageModels: ['gpt_image_2'],
-        videoModels: ['seedance_v2_5'],
+        videoModels: ['grok_imagine_video_1_5'],
       })
-    ).toBe('Seedance 2.5 renders below 4K');
+    ).toBe('Grok Imagine Video 1.5 renders below 4K');
   });
 
   it('keeps fixed-size models apart from lower — 1K is not "below 720p"', () => {
@@ -83,10 +87,10 @@ describe('resolutionCeilingNote', () => {
     expect(
       resolutionCeilingNote('4k', {
         imageModels: ['gpt_image_2', 'nano_banana_2_lite'],
-        videoModels: ['seedance_v2_5'],
+        videoModels: ['grok_imagine_video_1_5'],
       })
     ).toBe(
-      'Seedance 2.5 renders below 4K · Nano Banana 2 Lite renders at a fixed size'
+      'Grok Imagine Video 1.5 renders below 4K · Nano Banana 2 Lite renders at a fixed size'
     );
   });
 

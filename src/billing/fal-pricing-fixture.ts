@@ -89,6 +89,18 @@ export const TEST_FAL_PRICING: Record<string, EffectiveFalPricing> = {
     unitPrice: micros(14_000),
     unit: 'units',
   },
+  'bytedance/seedance-2.5/flash/image-to-video': {
+    unitPrice: micros(14_000),
+    unit: 'units',
+  },
+  'bytedance/seedance-2.5/flash/reference-to-video': {
+    unitPrice: micros(14_000),
+    unit: 'units',
+  },
+  'bytedance/seedance-2.5/flash/text-to-video': {
+    unitPrice: micros(14_000),
+    unit: 'units',
+  },
   'bytedance/seedance-2.0/enterprise/v2/image-to-video': {
     unitPrice: micros(14_000),
     unit: 'units',

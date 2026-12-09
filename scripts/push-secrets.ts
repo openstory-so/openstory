@@ -91,8 +91,7 @@ export const SECRETS = {
   // Designed voices live on this account; there is no organization BYOK (#1552).
   ELEVENLABS_API_KEY: { runtime: true, build: false, optional: true },
   ELEVENLABS_BASE_URL: { runtime: true, build: false, optional: true },
-  // Seed Audio voices and dialogue (#1765); platform key only.
-  SEED_SPEECH_API_KEY: { runtime: true, build: false, optional: true },
+  // Seed Audio 1.5 spends ARK_API_KEY. This override keeps e2e off the live host.
   SEED_SPEECH_BASE_URL: { runtime: true, build: false, optional: true },
   SEED_SPEECH_QPM: { runtime: true, build: false, optional: true },
   EMAIL_FROM: { runtime: true, build: false },

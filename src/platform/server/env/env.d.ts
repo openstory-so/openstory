@@ -17,8 +17,7 @@ declare namespace Cloudflare {
     /** ElevenLabs native via (voices, dialogue, music). */
     ELEVENLABS_API_KEY?: string;
     ELEVENLABS_BASE_URL?: string;
-    /** Seed Audio voices and dialogue (#1765). */
-    SEED_SPEECH_API_KEY?: string;
+    /** Seed Audio host override. Unset uses Ark. E2E stays off unless set. */
     SEED_SPEECH_BASE_URL?: string;
     SEED_SPEECH_QPM?: string;
     /** Lifts modelschemas.com off its anonymous rate limit. */

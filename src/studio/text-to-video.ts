@@ -42,6 +42,7 @@ const STUDIO_TEXT_TO_VIDEO_ENDPOINTS = {
   minimax_h3_max: 'minimax/h3-max/text-to-video',
   seedance_v2: 'bytedance/seedance-2.0/enterprise/v2/text-to-video',
   seedance_v2_5: 'bytedance/seedance-2.5/text-to-video',
+  seedance_v2_5_flash: 'bytedance/seedance-2.5/flash/text-to-video',
   seedance_v2_mini: 'bytedance/seedance-2.0/mini/text-to-video',
 } as const satisfies Record<ImageToVideoModel, string>;
 
@@ -57,6 +58,7 @@ const STUDIO_VIDEO_DURATIONS = {
   minimax_h3_max: RANGE(5, 15),
   seedance_v2: RANGE(4, 15),
   seedance_v2_5: RANGE(4, 30),
+  seedance_v2_5_flash: RANGE(4, 30),
   seedance_v2_mini: RANGE(4, 15),
 } as const satisfies Record<ImageToVideoModel, readonly number[]>;
 
@@ -69,6 +71,7 @@ const STUDIO_VIDEO_ASPECTS = {
   minimax_h3_max: ['16:9', '1:1', '9:16'],
   seedance_v2: ['16:9', '1:1', '9:16'],
   seedance_v2_5: ['16:9', '1:1', '9:16'],
+  seedance_v2_5_flash: ['16:9', '1:1', '9:16'],
   seedance_v2_mini: ['16:9', '1:1', '9:16'],
 } as const satisfies Record<ImageToVideoModel, readonly AspectRatio[]>;
 
@@ -80,6 +83,7 @@ const STUDIO_VIDEO_HAS_AUDIO = {
   minimax_h3_max: false,
   seedance_v2: true,
   seedance_v2_5: true,
+  seedance_v2_5_flash: true,
   seedance_v2_mini: true,
 } as const satisfies Record<ImageToVideoModel, boolean>;
 
@@ -142,6 +146,15 @@ const STUDIO_REFERENCE_ENDPOINTS: Partial<
     maxImages: 9,
     maxVideos: 3,
     maxAudio: 3,
+  },
+  seedance_v2_5_flash: {
+    endpointId: 'bytedance/seedance-2.5/flash/reference-to-video',
+    imageField: 'image_urls',
+    imageTag: atImage,
+    maxImages: 10,
+    maxVideos: 5,
+    maxAudio: 5,
+    maxCombined: 20,
   },
   seedance_v2_mini: {
     endpointId: 'bytedance/seedance-2.0/mini/reference-to-video',
@@ -216,6 +229,7 @@ const STUDIO_END_FRAME_MODELS = {
   minimax_h3_max: true,
   seedance_v2: true,
   seedance_v2_5: true,
+  seedance_v2_5_flash: true,
   seedance_v2_mini: true,
   gemini_omni_flash: true,
 } as const satisfies Partial<Record<ImageToVideoModel, true>>;
@@ -522,6 +536,7 @@ export type StudioDuration = number | 'auto';
 const STUDIO_AUTO_DURATION = {
   seedance_v2: true,
   seedance_v2_5: true,
+  seedance_v2_5_flash: true,
   seedance_v2_mini: true,
 } as const satisfies Partial<Record<ImageToVideoModel, true>>;
 
@@ -574,6 +589,7 @@ function encodeDuration(
     case 'kling_v3_pro':
     case 'seedance_v2':
     case 'seedance_v2_5':
+    case 'seedance_v2_5_flash':
     case 'seedance_v2_mini':
       return String(seconds);
     default:

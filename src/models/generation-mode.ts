@@ -45,10 +45,11 @@ export const TURBO_IMAGE_MODELS = [
   'flux_2_turbo',
 ] as const satisfies readonly TextToImageModel[];
 
-/** Fast motion models. H3 Max is the turbo default; Mini sits last. */
+/** Fast motion models. H3 Max is the turbo default; Flash then Mini sit last. */
 export const TURBO_VIDEO_MODELS = [
   'minimax_h3_max',
   'grok_imagine_video_1_5',
+  'seedance_v2_5_flash',
   'seedance_v2_mini',
 ] as const satisfies readonly ImageToVideoModel[];
 
