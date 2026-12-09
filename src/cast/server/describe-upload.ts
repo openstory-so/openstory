@@ -14,9 +14,9 @@ import {
   requireUploadRights,
 } from '@/cast/server/upload-rights';
 import { DEFAULT_VISION_MODEL } from '@/models/models.config';
-import { callLLMStream, llmCostFromUsage } from '@/models/server/llm-client';
+import { callLLMStream } from '@/models/server/llm-client';
+import type { TextModel } from '@/models/models';
 import type { ResolvedLlmKey } from '@/models/server/db/api-keys';
-import { generateId } from '@/platform/id';
 import type { ScopedDb } from '@/platform/server/db/scoped';
 import type { UploadRightsReader } from '@/cast/server/upload-rights';
 import { toVisionImageSource } from '@/platform/server/storage/external-url';
@@ -51,16 +51,16 @@ export async function describeUpload(opts: {
   requireCheckable(opts.url, scopedDb.organizationId);
   await requireUploadRights(scopedDb, [opts.url]);
 
-  const llmKey = await scopedDb.apiKeys.resolveLlmKey(DEFAULT_VISION_MODEL);
+  const resolveLlmKey = (model: TextModel) =>
+    scopedDb.apiKeys.resolveLlmKey(model);
   const result = await runBilledVision(scopedDb, {
-    llmKey,
+    llmKey: await resolveLlmKey(DEFAULT_VISION_MODEL),
+    resolveLlmKey,
     media: 'still',
     label: 'Upload description',
-    source: 'describe-upload',
     // Every call is a model call: one charge each, never keyed by URL.
-    idempotencyKey: `describe-upload:${generateId()}`,
-    metadata: { subject: opts.subject },
-    run: () => describe(opts, llmKey),
+    chargeKey: null,
+    run: (keys) => describe(opts, keys),
   });
   return {
     description: result.description,
@@ -70,13 +70,12 @@ export async function describeUpload(opts: {
 
 async function describe(
   opts: Parameters<typeof describeUpload>[0],
-  llmKey: ResolvedLlmKey
+  keys: {
+    llmKey: ResolvedLlmKey;
+    resolveLlmKey: (model: TextModel) => Promise<ResolvedLlmKey>;
+  }
 ) {
-  const { scopedDb } = opts;
   let parsed: z.infer<typeof responseSchema> | undefined;
-  let usage;
-  let model = DEFAULT_VISION_MODEL;
-  let via: Parameters<typeof llmCostFromUsage>[2] = llmKey.via;
   for await (const chunk of callLLMStream({
     model: DEFAULT_VISION_MODEL,
     messages: [
@@ -91,18 +90,13 @@ async function describe(
     ],
     temperature: 0.3,
     responseSchema,
-    apiKey: llmKey,
-    resolveApiKey: (m) => scopedDb.apiKeys.resolveLlmKey(m),
+    apiKey: keys.llmKey,
+    resolveApiKey: keys.resolveLlmKey,
     observationName: `${opts.subject}-upload-vision`,
     tags: ['vision'],
     userId: opts.userId,
   })) {
-    if (chunk.done) {
-      parsed = chunk.parsed;
-      usage = chunk.usage;
-      model = chunk.model;
-      via = chunk.via;
-    }
+    if (chunk.done) parsed = chunk.parsed;
   }
   const description = parsed?.description.trim();
   if (!parsed || !description) {
@@ -111,11 +105,5 @@ async function describe(
   const isCharacterSheet =
     opts.subject === 'character' ? parsed.isCharacterSheet : null;
 
-  return {
-    description,
-    isCharacterSheet,
-    model,
-    costMicros: llmCostFromUsage(usage, model, via),
-    usedOwnKey: llmKey.source === 'organization',
-  };
+  return { description, isCharacterSheet };
 }
