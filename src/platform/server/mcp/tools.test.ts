@@ -4735,7 +4735,7 @@ describe('Studio create and edit (#1985)', () => {
       ]),
       image: expect.arrayContaining([
         expect.objectContaining({
-          model: 'nano_banana_2_1',
+          model: 'nano_banana_3',
           studio: { referenceImages: true },
         }),
       ]),
