@@ -136,7 +136,7 @@
     "@tanstack/ai-durable-stream": "1.1.0",
     "@tanstack/ai-elevenlabs": "^1.2.0",
     "@tanstack/ai-fal": "^1.4.0",
-    "@tanstack/ai-gemini": "^1.5.0",
+    "@tanstack/ai-gemini": "^1.6.0",
     "@tanstack/ai-grok": "^1.2.1",
     "@tanstack/ai-mcp": "^1.4.0",
     "@tanstack/ai-openai": "^1.3.0",
