@@ -573,15 +573,10 @@ export async function refreshFalPricing(
     new Set(verifiedExisting.keys())
   );
 
-  // A used endpoint without a price would bill $0 after the sweep dropped its
-  // row. Abort the whole run so yesterday's snapshot survives.
+  // A used endpoint without a price keeps its row (the sweep skips it) and
+  // fails the run after the write, so it cannot freeze every other price.
   const pricedIds = new Set(prices.map((p) => p.endpointId));
   const missingUsed = usedEndpoints.filter((id) => !pricedIds.has(id));
-  if (missingUsed.length > 0) {
-    throw new Error(
-      `refreshFalPricing: fal returned no price for used endpoint(s): ${missingUsed.join(', ')}`
-    );
-  }
 
   // Historical estimates only for endpoints we use — the estimate API allows
   // ~1 req/s, so the full catalog would take ~25 minutes per run.
@@ -707,11 +702,11 @@ export async function refreshFalPricing(
   }
 
   // Sweep rows fal no longer prices (retired endpoints, re-denominated units)
-  // — but never ones whose price fetch merely errored this run.
+  // — but never ones whose price fetch errored or that a used endpoint needs.
   const freshKeys = new Set(snapshotRows.map((row) => pricingKey(row)));
-  const fetchFailed = new Set(priceFetchFailures);
+  const keptIds = new Set([...priceFetchFailures, ...missingUsed]);
   const staleRows = existing.filter(
-    (row) => !freshKeys.has(pricingKey(row)) && !fetchFailed.has(row.endpointId)
+    (row) => !freshKeys.has(pricingKey(row)) && !keptIds.has(row.endpointId)
   );
 
   // A row we DELIBERATELY kept is current as far as this refresh is concerned,
@@ -720,7 +715,7 @@ export async function refreshFalPricing(
   // (fal-ai/llava-next did exactly that). The endpoints fal cannot price are
   // already reported by their own warn in fetchFalUnitPrices.
   const preservedRows = existing.filter(
-    (row) => !freshKeys.has(pricingKey(row)) && fetchFailed.has(row.endpointId)
+    (row) => !freshKeys.has(pricingKey(row)) && keptIds.has(row.endpointId)
   );
   for (const row of preservedRows) {
     await db
@@ -771,12 +766,22 @@ export async function refreshFalPricing(
   // Thrown after the write: an estimate-API outage costs only the typical
   // refresh — prices and medians still landed, and the operator still sees a
   // failed cron rather than a silent degradation.
+  const failures: string[] = [];
+  if (missingUsed.length > 0) {
+    failures.push(
+      `fal returned no price for used endpoint(s): ${missingUsed.join(', ')} — ` +
+        'their stored rows were kept and every other price was written'
+    );
+  }
   if (typicalDegraded) {
-    throw new Error(
-      `refreshFalPricing: ${failedEndpoints.size}/${usedPrices.length} historical ` +
+    failures.push(
+      `${failedEndpoints.size}/${usedPrices.length} historical ` +
         'estimate fetches failed — prices and observed medians were written and ' +
         'stored typicalUnitsPerCall values preserved'
     );
+  }
+  if (failures.length > 0) {
+    throw new Error(`refreshFalPricing: ${failures.join('; ')}`);
   }
   return summary;
 }

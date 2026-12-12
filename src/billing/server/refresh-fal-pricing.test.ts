@@ -534,8 +534,8 @@ describe('refreshFalPricing', () => {
     expect(row?.observedMedianUnits).toBeNull();
   });
 
-  test('aborts when a used endpoint has no price, keeping yesterday’s row', async () => {
-    // Continuing would sweep the used endpoint's row and bill it $0.
+  test('a used endpoint with no price keeps its row, fails the run, and does not block other prices', async () => {
+    // Sweeping the row would bill it $0; aborting froze every price for 12 days (#2469).
     await db.insert(modelPricing).values(seedRow());
     const { refreshFalPricing } = await load({
       prices: [
@@ -545,9 +545,16 @@ describe('refreshFalPricing', () => {
     });
 
     await expect(refreshFalPricing()).rejects.toThrow(
-      /no price for used endpoint/
+      /no price for used endpoint\(s\): fal-ai\/flux-2/
     );
-    expect(await db.select().from(modelPricing)).toHaveLength(1);
+    const rows = await db.select().from(modelPricing);
+    expect(rows.map((r) => r.endpointId).sort()).toEqual([
+      'fal-ai/flux-2',
+      'fal-ai/other',
+    ]);
+    expect(
+      rows.find((r) => r.endpointId === 'fal-ai/flux-2')?.unitPriceMicros
+    ).toBe(1670);
   });
 
   test('stores the whole catalog but fetches typical units only for used endpoints', async () => {
