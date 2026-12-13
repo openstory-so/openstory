@@ -78,7 +78,7 @@ const PRICE_BACKOFF_MS = 2_000;
 
 type PriceBatchResult =
   | { status: 'ok'; entries: PriceEntry[] }
-  | { status: 'rejected' } // hard 4xx — some id in the batch is refused
+  | { status: 'rejected'; reason: string } // hard 4xx — some id in the batch is refused
   | { status: 'failed' }; // rate limit / outage, even after retries
 
 async function fetchPriceBatch(
@@ -102,7 +102,10 @@ async function fetchPriceBatch(
         }
         return { status: 'failed' };
       }
-      if (!resp.ok) return { status: 'rejected' };
+      if (!resp.ok) {
+        const body = (await resp.text()).slice(0, 200);
+        return { status: 'rejected', reason: `HTTP ${resp.status} ${body}` };
+      }
       const data: { prices: PriceEntry[] } = await resp.json();
       entries = data.prices;
     } catch {
@@ -125,12 +128,13 @@ async function fetchPriceBatch(
 async function fetchPriceBatchBisecting(
   apiKey: string,
   endpoints: string[],
-  failed: string[]
+  failed: Map<string, string>
 ): Promise<PriceEntry[]> {
   const result = await fetchPriceBatch(apiKey, endpoints);
   if (result.status === 'ok') return result.entries;
   if (result.status === 'failed' || endpoints.length === 1) {
-    failed.push(...endpoints);
+    const reason = result.status === 'rejected' ? result.reason : 'transient';
+    for (const id of endpoints) failed.set(id, reason);
     return [];
   }
   const mid = Math.ceil(endpoints.length / 2);
@@ -160,15 +164,11 @@ export async function fetchFalUnitPrices(
   apiKey: string,
   endpoints: string[]
 ): Promise<FalUnitPrices> {
-  const failedEndpoints: string[] = [];
+  const failed = new Map<string, string>();
   const prices: FalUnitPrice[] = [];
   for (let i = 0; i < endpoints.length; i += PRICE_BATCH_SIZE) {
     const batch = endpoints.slice(i, i + PRICE_BATCH_SIZE);
-    const entries = await fetchPriceBatchBisecting(
-      apiKey,
-      batch,
-      failedEndpoints
-    );
+    const entries = await fetchPriceBatchBisecting(apiKey, batch, failed);
     for (const p of entries) {
       if (!Number.isFinite(p.unit_price) || p.unit_price <= 0) {
         logger.warn(
@@ -190,13 +190,14 @@ export async function fetchFalUnitPrices(
       await sleep(PRICE_BATCH_DELAY_MS);
     }
   }
-  if (failedEndpoints.length > 0) {
+  if (failed.size > 0) {
+    // Every id with fal's answer: a 404 is "no price", not an outage (#2472).
     logger.warn('fal pricing API errored on some endpoints', {
-      count: failedEndpoints.length,
-      endpoints: failedEndpoints.slice(0, 10),
+      count: failed.size,
+      endpoints: Object.fromEntries(failed),
     });
   }
-  return { prices, failedEndpoints };
+  return { prices, failedEndpoints: [...failed.keys()] };
 }
 
 // ============================================================================
