@@ -573,15 +573,10 @@ export async function refreshFalPricing(
     new Set(verifiedExisting.keys())
   );
 
-  // A used endpoint without a price would bill $0 after the sweep dropped its
-  // row. Abort the whole run so yesterday's snapshot survives.
+  // fal can list a model and still refuse to price it (#2472). Its stored row
+  // is kept below; the run reports it after the write.
   const pricedIds = new Set(prices.map((p) => p.endpointId));
   const missingUsed = usedEndpoints.filter((id) => !pricedIds.has(id));
-  if (missingUsed.length > 0) {
-    throw new Error(
-      `refreshFalPricing: fal returned no price for used endpoint(s): ${missingUsed.join(', ')}`
-    );
-  }
 
   // Historical estimates only for endpoints we use — the estimate API allows
   // ~1 req/s, so the full catalog would take ~25 minutes per run.
@@ -709,7 +704,7 @@ export async function refreshFalPricing(
   // Sweep rows fal no longer prices (retired endpoints, re-denominated units)
   // — but never ones whose price fetch merely errored this run.
   const freshKeys = new Set(snapshotRows.map((row) => pricingKey(row)));
-  const fetchFailed = new Set(priceFetchFailures);
+  const fetchFailed = new Set([...priceFetchFailures, ...missingUsed]);
   const staleRows = existing.filter(
     (row) => !freshKeys.has(pricingKey(row)) && !fetchFailed.has(row.endpointId)
   );
@@ -767,6 +762,25 @@ export async function refreshFalPricing(
     prunedObservations: pruneCount?.n ?? 0,
   };
   logger.info('fal pricing refresh complete', { ...summary });
+
+  // Thrown after the write, so one unpriced endpoint cannot freeze the table.
+  if (missingUsed.length > 0) {
+    const stored = new Set(existing.map((row) => row.endpointId));
+    const kept = missingUsed.filter((id) => stored.has(id));
+    const unpriced = missingUsed.filter((id) => !stored.has(id));
+    if (kept.length > 0) {
+      logger.warn('fal has no price for used endpoints — kept the stored row', {
+        endpoints: kept,
+      });
+    }
+    if (unpriced.length > 0) {
+      throw new Error(
+        `refreshFalPricing: no fal price and no stored row for used endpoint(s), ` +
+          `which bill $0 until fal prices or bills them: ${unpriced.join(', ')} ` +
+          `(${snapshotRows.length} other prices were written)`
+      );
+    }
+  }
 
   // Thrown after the write: an estimate-API outage costs only the typical
   // refresh — prices and medians still landed, and the operator still sees a
