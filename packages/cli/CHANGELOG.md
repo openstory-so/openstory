@@ -1,5 +1,13 @@
 # @openstory/cli
 
+## 0.1.2
+
+### Patch Changes
+
+- bf11c4c: `openstory` sends at most 10 API-key requests, then waits more than a second, and retries when the server answers that the key is rate limited.
+- Updated dependencies [723bab0]
+  - @openstory/stitch@0.5.2
+
 ## 0.1.1
 
 ### Patch Changes
