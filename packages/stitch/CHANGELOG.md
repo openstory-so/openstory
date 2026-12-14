@@ -1,5 +1,11 @@
 # @openstory/stitch
 
+## 0.5.2
+
+### Patch Changes
+
+- 723bab0: The player no longer throws `prepare() must be called first` when a clip download finishes after it was disposed.
+
 ## 0.5.1
 
 ### Patch Changes
