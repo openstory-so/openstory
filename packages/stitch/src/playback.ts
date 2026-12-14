@@ -649,7 +649,7 @@ export class SequencePlayerEngine {
 
   /** Resolve once `ready()` holds, polled, or on `stale`. */
   private waitUntil(ready: () => boolean, stale: () => boolean): Promise<void> {
-    if (ready()) return Promise.resolve();
+    if (stale() || ready()) return Promise.resolve();
     return new Promise((resolve) => {
       const id = setInterval(() => {
         if (stale() || ready()) {

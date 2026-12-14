@@ -23,6 +23,7 @@ const fake = vi.hoisted(() => ({
   downloading: false,
   download: { promise: Promise.resolve(), open: () => {} },
   downloads: [] as number[],
+  sourceDisposed: false,
   dropped: [] as number[],
   frames: [] as WrappedCanvas[],
   frameGate: { promise: Promise.resolve(), open: () => {} },
@@ -44,6 +45,11 @@ vi.mock('./concatenated-video-source.js', () => {
       resolutionsLabel: '',
     });
     locate = (time: number) => {
+      if (fake.sourceDisposed) {
+        throw new Error(
+          'ConcatenatedVideoSource: prepare() must be called first'
+        );
+      }
       const clipIndex = Math.min(Math.floor(time), fake.clipCount - 1);
       return { clipIndex, localTime: time - clipIndex };
     };
@@ -57,7 +63,9 @@ vi.mock('./concatenated-video-source.js', () => {
       fake.dropped.push(clip);
     };
     getClipAudioTracks = () => [];
-    dispose = () => {};
+    dispose = () => {
+      fake.sourceDisposed = true;
+    };
     async *canvases(): AsyncGenerator<WrappedCanvas, void, unknown> {
       for (const [i, frame] of fake.frames.entries()) {
         if (i === 2) await fake.frameGate.promise;
@@ -120,6 +128,7 @@ async function setup(clipCount = 1) {
   fake.downloaded = true;
   fake.downloading = false;
   fake.downloads = [];
+  fake.sourceDisposed = false;
   fake.dropped = [];
   const engine = new SequencePlayerEngine({
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the single test-double cast
@@ -158,6 +167,20 @@ describe('SequencePlayerEngine whole-clip download (#2124)', () => {
     // Back: what is past the new window goes.
     expect(fake.dropped).toEqual([12, 11, 10]);
     engine.dispose();
+  });
+
+  it('a download that lands after dispose() does not read the disposed source', async () => {
+    const { engine } = await setup(5);
+    await settle();
+    const lead = gate();
+    fake.download = lead;
+    await engine.seek(1);
+    await settle();
+    expect(fake.downloads).toEqual([0, 1, 2, 1]);
+    engine.dispose();
+    lead.open();
+    await settle();
+    expect(fake.downloads).toEqual([0, 1, 2, 1]);
   });
 
   it('play() clears buffering when the download fails', async () => {
