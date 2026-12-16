@@ -11,11 +11,10 @@ import {
   IMAGE_MODELS,
   IMAGE_TO_VIDEO_MODELS,
   isValidImageToVideoModel,
-  isValidTextToImageModel,
+  isOfferedImageModel,
   supportsDraftMode,
   supportsReferenceImages,
   type ImageToVideoModel,
-  type TextToImageModel,
 } from '@/models/models';
 import { aspectRatioSchema } from '@/models/aspect-ratios';
 import { DEFAULT_RESOLUTION, resolutionSchema } from '@/models/resolutions';
@@ -34,17 +33,9 @@ import {
 } from './text-to-video';
 import { z } from 'zod';
 
-const visibleImageModelKeys = Object.entries(IMAGE_MODELS)
-  .filter(([, model]) => !('hidden' in model))
-  .map(([key]) => key);
-
 const imageModelKeySchema = z
   .string()
-  .refine(
-    (value): value is TextToImageModel =>
-      isValidTextToImageModel(value) && visibleImageModelKeys.includes(value),
-    { message: 'Unknown image model' }
-  );
+  .refine(isOfferedImageModel, { message: 'Unknown image model' });
 
 // `requiresVia` models pass here — the schema is static and cannot see a
 // organization's vias, so `createStudioAssets` refuses them where the via is claimed.

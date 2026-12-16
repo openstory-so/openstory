@@ -10,8 +10,9 @@
  */
 import { aspectRatioSchema, type AspectRatio } from '@/models/aspect-ratios';
 import {
+  IMAGE_TO_VIDEO_MODELS,
+  isOfferedImageModel,
   isValidImageToVideoModel,
-  isValidTextToImageModel,
   type ImageToVideoModel,
   type TextToImageModel,
 } from '@/models/models';
@@ -40,9 +41,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function parseStudioComposerPrefs(raw: unknown): StudioComposerPrefs {
   if (!isRecord(raw)) return {};
   const prefs: StudioComposerPrefs = {};
-  if (isValidTextToImageModel(raw.imageModel))
-    prefs.imageModel = raw.imageModel;
-  if (isValidImageToVideoModel(raw.videoModel))
+  if (isOfferedImageModel(raw.imageModel)) prefs.imageModel = raw.imageModel;
+  if (
+    isValidImageToVideoModel(raw.videoModel) &&
+    !('hidden' in IMAGE_TO_VIDEO_MODELS[raw.videoModel])
+  )
     prefs.videoModel = raw.videoModel;
   const aspect = aspectRatioSchema.safeParse(raw.aspectRatio);
   if (aspect.success) prefs.aspectRatio = aspect.data;

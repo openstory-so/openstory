@@ -33,6 +33,16 @@ describe('parseStudioComposerPrefs', () => {
     ).toEqual({ draft: false });
   });
 
+  it('drops a retired (hidden) model the server would refuse', () => {
+    expect(
+      parseStudioComposerPrefs({
+        imageModel: 'nano_banana_2',
+        videoModel: 'kling_v3_pro',
+        draft: true,
+      })
+    ).toEqual({ draft: true });
+  });
+
   it('treats junk as no saved settings', () => {
     expect(parseStudioComposerPrefs(null)).toEqual({});
     expect(parseStudioComposerPrefs('draft')).toEqual({});
