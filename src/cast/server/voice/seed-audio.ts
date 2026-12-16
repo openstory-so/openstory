@@ -45,15 +45,17 @@ type SeedResponse = {
   usage?: { duration_ms?: number };
 };
 
+/** Ark reads the MIME subtype as the format and accepts only `wav` and `mp3`. */
+function referenceSubtype(bytes: Uint8Array): 'wav' | 'mp3' {
+  const [a, b, c, d] = bytes;
+  if (a === 0x52 && b === 0x49 && c === 0x46 && d === 0x46) return 'wav';
+  if (a === 0x49 && b === 0x44 && c === 0x33) return 'mp3';
+  if (a === 0xff && b !== undefined && (b & 0xe0) === 0xe0) return 'mp3';
+  throw new Error('Seed Audio reference clip is neither WAV nor MP3');
+}
+
 function referenceDataUrl(bytes: Uint8Array): string {
-  const wav =
-    bytes.length >= 4 &&
-    bytes[0] === 0x52 &&
-    bytes[1] === 0x49 &&
-    bytes[2] === 0x46 &&
-    bytes[3] === 0x46;
-  const mime = wav ? 'audio/wav' : 'audio/mpeg';
-  return `data:${mime};base64,${bytesToBase64(bytes)}`;
+  return `data:audio/${referenceSubtype(bytes)};base64,${bytesToBase64(bytes)}`;
 }
 
 function speakerUrl(audios: readonly SeedAudioTrack[]): string | undefined {
