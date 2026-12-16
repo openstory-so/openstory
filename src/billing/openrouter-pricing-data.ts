@@ -58,6 +58,13 @@ export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
     completionPerMillionTokens: 50,
     webSearchPerQuery: 0.01,
   },
+  // Hand-added 2026-12-16 from OpenRouter /api/v1/models.
+  'openai/gpt-6.2-sol': {
+    name: 'OpenAI: GPT-6.2 Sol',
+    promptPerMillionTokens: 2,
+    completionPerMillionTokens: 10,
+    webSearchPerQuery: 0.01,
+  },
   'openai/gpt-6.1-sol': {
     name: 'OpenAI: GPT-6.1 Sol',
     promptPerMillionTokens: 2,
