@@ -52,6 +52,13 @@ export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
     completionPerMillionTokens: 12,
     webSearchPerQuery: 0.014,
   },
+  // Hand-added 2026-12-16 from OpenRouter /api/v1/models.
+  'openai/gpt-6.3-astra': {
+    name: 'OpenAI: GPT-6.3 Astra',
+    promptPerMillionTokens: 8,
+    completionPerMillionTokens: 40,
+    webSearchPerQuery: 0.01,
+  },
   'openai/gpt-6-astra': {
     name: 'OpenAI: GPT-6 Astra',
     promptPerMillionTokens: 10,
