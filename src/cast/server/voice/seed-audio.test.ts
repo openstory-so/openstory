@@ -71,4 +71,47 @@ describe('recordCheckedTake', () => {
     expect(take.heardSeconds).toBe(1.2);
     expect([...take.wav]).toEqual([9, 8, 7]);
   });
+
+  it('labels MP3 reference clips audio/mp3 and refuses other formats', async () => {
+    const bodies: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (typeof init?.body === 'string') {
+          bodies.push(init.body);
+          return new Response(
+            JSON.stringify({
+              content: {
+                audios: [{ type: 'speaker', url: 'https://cdn.example/s.wav' }],
+              },
+              usage: { duration_ms: 1000 },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(Uint8Array.from([1]), { status: 200 });
+      })
+    );
+    const take = (references: Uint8Array[]) =>
+      recordCheckedTake({
+        seedKey: 'ark-key',
+        elevenLabsKey: 'el-key',
+        prompt: 'Hello @Audio1 @Audio2',
+        references,
+        parts: ['Hello'],
+      });
+
+    await take([
+      Uint8Array.from([0x49, 0x44, 0x33, 4]),
+      Uint8Array.from([0xff, 0xfb, 0x90, 0]),
+    ]);
+    const content = JSON.parse(bodies[0] ?? '{}').content;
+    expect(content[1].audio_url.url).toMatch(/^data:audio\/mp3;base64,/);
+    expect(content[2].audio_url.url).toMatch(/^data:audio\/mp3;base64,/);
+
+    await expect(
+      take([Uint8Array.from([0x4f, 0x67, 0x67, 0x53])])
+    ).rejects.toThrow('neither WAV nor MP3');
+    expect(bodies).toHaveLength(1);
+  });
 });
