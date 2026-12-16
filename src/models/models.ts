@@ -558,6 +558,11 @@ export function isValidTextToImageModel(
  * @param value - String value to validate
  * @returns true if value is a valid model key, false otherwise
  */
+/** Is this image model one a picker offers? `hidden` models are retired. */
+export function isOfferedImageModel(value: unknown): value is TextToImageModel {
+  return isValidTextToImageModel(value) && !('hidden' in IMAGE_MODELS[value]);
+}
+
 export function isValidImageToVideoModel(
   value: unknown
 ): value is ImageToVideoModel {
