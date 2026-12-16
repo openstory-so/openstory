@@ -553,16 +553,16 @@ export function isValidTextToImageModel(
   return typeof value === 'string' && Object.keys(IMAGE_MODELS).includes(value);
 }
 
-/**
- * Runtime validation: Check if a string is a valid ImageToVideoModel key
- * @param value - String value to validate
- * @returns true if value is a valid model key, false otherwise
- */
 /** Is this image model one a picker offers? `hidden` models are retired. */
 export function isOfferedImageModel(value: unknown): value is TextToImageModel {
   return isValidTextToImageModel(value) && !('hidden' in IMAGE_MODELS[value]);
 }
 
+/**
+ * Runtime validation: Check if a string is a valid ImageToVideoModel key
+ * @param value - String value to validate
+ * @returns true if value is a valid model key, false otherwise
+ */
 export function isValidImageToVideoModel(
   value: unknown
 ): value is ImageToVideoModel {
