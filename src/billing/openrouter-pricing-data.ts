@@ -11,6 +11,13 @@ export type OpenRouterPricing = {
 };
 
 export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
+  // Hand-added 2026-12-16 from OpenRouter /api/v1/models.
+  'anthropic/claude-fable-5.2': {
+    name: 'Anthropic: Claude Fable 5.2',
+    promptPerMillionTokens: 8,
+    completionPerMillionTokens: 40,
+    webSearchPerQuery: 0.01,
+  },
   'anthropic/claude-fable-5.1': {
     name: 'Anthropic: Claude Fable 5.1',
     promptPerMillionTokens: 10,
