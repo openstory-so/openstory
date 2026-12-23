@@ -3,7 +3,7 @@
     {
       "match": {
         "userMessage": "Split the script within the USER_SCRIPT tags into logical scenes by emitting boundary annotations. The script has a numbered line gutter (\"N: \") — quotes must copy the script text WITHOUT the gutter.\n\n<USER_SCRIPT>\n1: INT. BAKERY KITCHEN - EARLY MORNING\n2: \n3: MARA, a baker in a flour-dusted apron, kneads dough on a steel bench. She glances at the wall clock.\n4: \n5: MARA\n6: We open in five minutes.\n7: \n8: EXT. BAKERY STREET - MORNING\n9: \n10: MARA flips the shop sign to OPEN and steps out into the morning light. A delivery cyclist waves from across the road.\n11: \n12: CYCLIST\n13: Smells amazing today!\n</USER_SCRIPT>\n\nIMPORTANT: each boundary's quote must be copied character-for-character from the script (no gutter, no paraphrase, no smart-quote substitution). Respond with ONLY valid JSON matching the schema.",
-        "model": "anthropic/claude-opus-5.5",
+        "model": "anthropic/claude-opus-5.6",
         "turnIndex": 0,
         "hasToolResult": false
       },

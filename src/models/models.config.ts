@@ -35,6 +35,18 @@ export const SCRIPT_ANALYSIS_MODELS = [
     description: 'Most intelligent Anthropic model, new tier above Opus',
   },
   {
+    id: 'anthropic/claude-opus-5.6',
+    name: 'Claude Opus 5.6',
+    vendor: 'Anthropic',
+    license: 'proprietary' as const,
+    // Bumped from Opus 5.5 (itself from Opus 5, Arena 1493); re-rank on next snapshot.
+    qualityRank: 3,
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    vision: true,
+    description: 'Frontier reasoning and coding',
+  },
+  {
     id: 'anthropic/claude-opus-5.5',
     name: 'Claude Opus 5.5',
     vendor: 'Anthropic',
@@ -46,6 +58,8 @@ export const SCRIPT_ANALYSIS_MODELS = [
     maxOutputTokens: 128_000,
     vision: true,
     description: 'Frontier reasoning and coding',
+    // Retired 2026-12-24 for Claude Opus 5.6; kept for sequences that stored it.
+    hidden: true,
   },
   {
     id: 'google/gemini-4-argon',
@@ -454,7 +468,7 @@ export const DEFAULT_ANALYSIS_MODEL: AnalysisModelId =
  * this is plain Opus 5 rather than the separate Fast id. Bibles and later
  * prompt calls keep the sequence's analysis model.
  */
-export const SCENE_SPLIT_MODEL: AnalysisModelId = 'anthropic/claude-opus-5.5';
+export const SCENE_SPLIT_MODEL: AnalysisModelId = 'anthropic/claude-opus-5.6';
 
 /**
  * Image generation models are now in src/models/models.ts
