@@ -9,11 +9,11 @@ OpenStory integrates with a wide range of AI models across four categories: scri
 
 ## Script Analysis Models
 
-These LLM models analyze your script, extract scenes, characters, and locations, and generate prompts. You can select multiple models to generate parallel sequences for comparison. Next to **Generate**, **Turbo** is the default (Claude Sonnet 5.5, Nano Banana 2 Lite, MiniMax H3 Max, ElevenLabs). **Quality** selects Gemini 4 Argon, GPT Image 2 and Seedance 2.5. Both modes show the full catalog, grouped Fast / Quality.
+These LLM models analyze your script, extract scenes, characters, and locations, and generate prompts. You can select multiple models to generate parallel sequences for comparison. Next to **Generate**, **Turbo** is the default (Claude Sonnet 5.6, Nano Banana 2 Lite, MiniMax H3 Max, ElevenLabs). **Quality** selects Gemini 4 Argon, GPT Image 2 and Seedance 2.5. Both modes show the full catalog, grouped Fast / Quality.
 
 | Model                 | Vendor    | Context Window | License                       |
 | --------------------- | --------- | -------------- | ----------------------------- |
-| **Claude Sonnet 5.5** | Anthropic | 1M tokens      | Proprietary (Turbo default)   |
+| **Claude Sonnet 5.6** | Anthropic | 1M tokens      | Proprietary (Turbo default)   |
 | **Gemini 4 Argon**    | Google    | 1M tokens      | Proprietary (Quality default) |
 | Claude Fable 5.1      | Anthropic | 1M tokens      | Proprietary                   |
 | GPT-6 Luna            | OpenAI    | 1M tokens      | Proprietary                   |

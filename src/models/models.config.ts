@@ -209,6 +209,18 @@ export const SCRIPT_ANALYSIS_MODELS = [
     description: 'Open-weights frontier reasoning, 1M context',
   },
   {
+    id: 'anthropic/claude-sonnet-5.6',
+    name: 'Claude Sonnet 5.6',
+    vendor: 'Anthropic',
+    license: 'proprietary' as const,
+    // Bumped from Sonnet 5.5 (itself from Sonnet 5, Arena 1461); re-rank on next snapshot.
+    qualityRank: 15,
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    vision: true,
+    description: 'State-of-the-art coding and structured output',
+  },
+  {
     id: 'anthropic/claude-sonnet-5.5',
     name: 'Claude Sonnet 5.5',
     vendor: 'Anthropic',
@@ -220,6 +232,8 @@ export const SCRIPT_ANALYSIS_MODELS = [
     maxOutputTokens: 128_000,
     vision: true,
     description: 'State-of-the-art coding and structured output',
+    // Retired 2026-12-24 for Claude Sonnet 5.6; kept for sequences that stored it.
+    hidden: true,
   },
   {
     id: 'x-ai/grok-4.7',
@@ -419,7 +433,7 @@ export function analysisModelSupportsVision(modelId: string): boolean {
  * back here).
  */
 export const DEFAULT_VISION_MODEL: AnalysisModelId =
-  'anthropic/claude-sonnet-5.5';
+  'anthropic/claude-sonnet-5.6';
 
 /**
  * Resolve which model should actually run a call given whether it carries image
@@ -437,13 +451,13 @@ export function resolveVisionModel(
 }
 /**
  * Default model when none is specified (API callers, unknown stored ids,
- * workflow fallbacks). Sonnet 5.5: vision, strict structured outputs and
+ * workflow fallbacks). Sonnet 5.6: vision, strict structured outputs and
  * reasoning on one model. The in-app picker seeds from the mode defaults
  * in generation-mode.ts instead.
  * Existing users keep whatever generation settings already store.
  */
 export const DEFAULT_ANALYSIS_MODEL: AnalysisModelId =
-  'anthropic/claude-sonnet-5.5';
+  'anthropic/claude-sonnet-5.6';
 
 /**
  * Boundary-annotation scenes call only. Grok 4.6 + medium reasoning

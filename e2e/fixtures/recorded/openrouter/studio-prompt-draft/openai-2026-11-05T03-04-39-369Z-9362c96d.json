@@ -3,7 +3,7 @@
     {
       "match": {
         "userMessage": "Nothing is attached and nothing has been written. Invent the idea: pick a specific subject, place and moment you find interesting — an unexpected one, not the first cliché that comes to mind.\nWrite the prompt now.",
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "turnIndex": 0,
         "hasToolResult": false
       },

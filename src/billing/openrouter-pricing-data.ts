@@ -105,6 +105,13 @@ export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
     promptPerMillionTokens: 1.32,
     completionPerMillionTokens: 3.9600000000000004,
   },
+  // Hand-added 2026-12-24 from OpenRouter /api/v1/models.
+  'anthropic/claude-sonnet-5.6': {
+    name: 'Anthropic: Claude Sonnet 5.6',
+    promptPerMillionTokens: 2,
+    completionPerMillionTokens: 10,
+    webSearchPerQuery: 0.01,
+  },
   'anthropic/claude-sonnet-5.5': {
     name: 'Anthropic: Claude Sonnet 5.5',
     promptPerMillionTokens: 2,
