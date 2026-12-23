@@ -17,6 +17,13 @@ export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
     completionPerMillionTokens: 50,
     webSearchPerQuery: 0.01,
   },
+  // Hand-added 2026-12-24 from OpenRouter /api/v1/models.
+  'anthropic/claude-opus-5.6': {
+    name: 'Anthropic: Claude Opus 5.6',
+    promptPerMillionTokens: 4,
+    completionPerMillionTokens: 20,
+    webSearchPerQuery: 0.01,
+  },
   'anthropic/claude-opus-5.5': {
     name: 'Claude Opus 5.5',
     promptPerMillionTokens: 4,
