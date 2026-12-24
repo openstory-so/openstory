@@ -2,12 +2,25 @@
  * Registry of AI models available for script analysis.
  * Ordered by qualityRank (1 = best), which follows the LMArena text
  * leaderboard (arena.ai/leaderboard/text, snapshot 2026-09-13; best-scoring
- * variant per model). GPT-6 Astra is pinned at 1 (flagship) despite a
+ * variant per model). GPT-6.3 Astra is pinned at 1 (flagship) despite a
  * thin Text Arena Elo. Re-rank when bumping models. Open-weight models
  * noted with license field.
  */
 
 export const SCRIPT_ANALYSIS_MODELS = [
+  {
+    id: 'openai/gpt-6.3-astra',
+    name: 'GPT-6.3 Astra',
+    vendor: 'OpenAI',
+    license: 'proprietary' as const,
+    // Bumped from GPT-6 Astra (pinned at 1 as flagship); re-rank on next snapshot.
+    qualityRank: 1,
+    contextWindow: 1_050_000,
+    maxOutputTokens: 128_000,
+    vision: true,
+    description:
+      'GPT-6.3 flagship: hardest end-to-end work, 1M context, no sampling params',
+  },
   {
     id: 'openai/gpt-6-astra',
     name: 'GPT-6 Astra',
@@ -21,6 +34,8 @@ export const SCRIPT_ANALYSIS_MODELS = [
     vision: true,
     description:
       'GPT-6 flagship: hardest end-to-end work, 1M context, no sampling params',
+    // Retired 2026-12-16 for GPT-6.3 Astra; kept for sequences that stored it.
+    hidden: true,
   },
   {
     id: 'anthropic/claude-fable-5.1',
