@@ -1114,7 +1114,7 @@ describe('llm-client', () => {
         });
       });
 
-      it.each(['openai/gpt-6-luna', 'openai/gpt-6-astra'] as const)(
+      it.each(['openai/gpt-6-luna', 'openai/gpt-6.3-astra'] as const)(
         'drops temperature for %s (no sampling params)',
         async (model) => {
           mockChat.mockReturnValue(textStream());

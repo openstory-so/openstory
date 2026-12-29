@@ -24,6 +24,10 @@ reference voices stay.
   audio, a 3,000-character prompt. The QPS cap is per **account**: calls are
   paced on the BytePlus governor DO (`acquireSeedSpeechToken`,
   `SEED_SPEECH_QPM`, default 30/min, burst 2) and a 429 is retried.
+- Reference clips go as data URLs whose MIME subtype Ark reads as the
+  format: only `audio/wav` and `audio/mp3` are accepted (`audio/mpeg` is
+  refused with `UnsupportedAudioFormat`, #2481). `referenceSubtype` sniffs
+  the bytes and throws for anything else.
 - Pricing (`seed-speech-pricing.ts`): $0.0025 per second of
   `usage.duration_ms` (Seed Audio 1.5 text-to-audio and reference-without-video
   are $0.15/min, read 2026-12-10, not yet bill-verified). Speech rate is 0, so

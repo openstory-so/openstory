@@ -306,6 +306,7 @@ export type LLMRequestParams<T = unknown> = {
  */
 const STRUCTURED_OUTPUT_MODELS = new Set([
   'x-ai/grok-4.7',
+  'anthropic/claude-fable-5.2',
   'anthropic/claude-fable-5.1',
   'anthropic/claude-sonnet-5.6',
   'anthropic/claude-sonnet-5.5',
@@ -318,6 +319,7 @@ const STRUCTURED_OUTPUT_MODELS = new Set([
   'z-ai/glm-5.3-flash',
   'google/gemini-3.1-pro-preview',
   'openai/gpt-5.5',
+  'openai/gpt-6.3-astra',
   'openai/gpt-6-astra',
   'openai/gpt-6.1-sol',
   'openai/gpt-6.1-terra',
@@ -339,7 +341,7 @@ export const RECOMMENDED_MODELS = {
   creative: 'anthropic/claude-sonnet-5.6',
   structured: 'anthropic/claude-sonnet-5.6',
   fast: 'anthropic/claude-sonnet-5.6',
-  premium: 'anthropic/claude-fable-5.1',
+  premium: 'anthropic/claude-fable-5.2',
 } as const;
 
 /**

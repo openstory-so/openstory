@@ -11,6 +11,13 @@ export type OpenRouterPricing = {
 };
 
 export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
+  // Hand-added 2026-12-16 from OpenRouter /api/v1/models.
+  'anthropic/claude-fable-5.2': {
+    name: 'Anthropic: Claude Fable 5.2',
+    promptPerMillionTokens: 8,
+    completionPerMillionTokens: 40,
+    webSearchPerQuery: 0.01,
+  },
   'anthropic/claude-fable-5.1': {
     name: 'Anthropic: Claude Fable 5.1',
     promptPerMillionTokens: 10,
@@ -51,6 +58,13 @@ export const OPENROUTER_PRICING: Record<string, OpenRouterPricing> = {
     promptPerMillionTokens: 2,
     completionPerMillionTokens: 12,
     webSearchPerQuery: 0.014,
+  },
+  // Hand-added 2026-12-16 from OpenRouter /api/v1/models.
+  'openai/gpt-6.3-astra': {
+    name: 'OpenAI: GPT-6.3 Astra',
+    promptPerMillionTokens: 8,
+    completionPerMillionTokens: 40,
+    webSearchPerQuery: 0.01,
   },
   'openai/gpt-6-astra': {
     name: 'OpenAI: GPT-6 Astra',
