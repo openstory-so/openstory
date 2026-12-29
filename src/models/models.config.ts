@@ -38,6 +38,18 @@ export const SCRIPT_ANALYSIS_MODELS = [
     hidden: true,
   },
   {
+    id: 'anthropic/claude-fable-5.2',
+    name: 'Claude Fable 5.2',
+    vendor: 'Anthropic',
+    license: 'proprietary' as const,
+    // Bumped from Fable 5.1 (Arena 1498); re-rank on next snapshot.
+    qualityRank: 2,
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    vision: true,
+    description: 'Most intelligent Anthropic model, new tier above Opus',
+  },
+  {
     id: 'anthropic/claude-fable-5.1',
     name: 'Claude Fable 5.1',
     vendor: 'Anthropic',
@@ -48,6 +60,8 @@ export const SCRIPT_ANALYSIS_MODELS = [
     maxOutputTokens: 128_000,
     vision: true,
     description: 'Most intelligent Anthropic model, new tier above Opus',
+    // Retired 2026-12-16 for Claude Fable 5.2; kept for sequences that stored it.
+    hidden: true,
   },
   {
     id: 'anthropic/claude-opus-5.5',
