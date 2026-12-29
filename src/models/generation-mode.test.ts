@@ -36,7 +36,7 @@ import {
 
 const baseSettings = {
   generationMode: 'quality' as const,
-  analysisModels: ['openai/gpt-6-astra' as const],
+  analysisModels: ['openai/gpt-6.3-astra' as const],
   imageModels: ['gpt_image_2' as const],
   videoModels: ['seedance_v2' as const],
   audioModels: ['elevenlabs_music' as const],
@@ -196,8 +196,8 @@ describe('isTurboAnalysisModel / isTurboImageModel / isTurboVideoModel', () => {
   it('flags Luna, not Fable or Astra', () => {
     expect(isTurboAnalysisModel('openai/gpt-6-luna')).toBe(true);
     expect(isTurboAnalysisModel('anthropic/claude-fable-5.1')).toBe(false);
-    expect(isTurboAnalysisModel('openai/gpt-6-astra')).toBe(false);
-    expect(isSelectableAnalysisModelId('openai/gpt-6-astra')).toBe(true);
+    expect(isTurboAnalysisModel('openai/gpt-6.3-astra')).toBe(false);
+    expect(isSelectableAnalysisModelId('openai/gpt-6.3-astra')).toBe(true);
   });
 });
 
