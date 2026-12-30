@@ -36,7 +36,7 @@ public API, MCP and the assistant:
   sketch costs us.
 
 The run carries `freeSketch` on its payload, set by the trigger that skipped
-the hold (`createSequences`, a free `executeSmartRetry`) and passed from
+the hold (`createSequences`, a free `executeSmartRetry` or `retryStoryboardFn`) and passed from
 `StoryboardWorkflow` to `UpdateStaleShotsWorkflow`. There it lets two gates
 through that would otherwise find no balance: `gate-references` (sheets and
 voices) and `gate-dialogue-audio`. The video and lip-sync gates do not read
