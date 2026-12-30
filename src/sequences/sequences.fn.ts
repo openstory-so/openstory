@@ -19,6 +19,7 @@ import {
   reserveRunCredits,
 } from '@/billing/server/preflight';
 import { estimateStoryboardPreflightCost } from '@/billing/storyboard-preflight-cost';
+import { isFreeSketchRetry } from '@/billing/free-sketch';
 import { VARIANT_TYPES } from '@/platform/server/db/schema/shot-variants';
 import { ulidSchema } from '@/platform/server/schemas/id.schemas';
 import { createBlankSequence } from '@/sequences/server/create-blank-sequence';
@@ -398,43 +399,48 @@ export const retryStoryboardFn = createServerFn({ method: 'POST' })
     const stopAt = resolveStopAt({
       generationStopAt: sequence.generationStopAt,
     });
-    const reservationId = allowsUnfundedGeneration(stopAt)
-      ? undefined
-      : await reserveRunCredits(
-          context.scopedDb,
-          estimateStoryboardPreflightCost({
-            script: sequence.script ?? '',
-            imageModel: safeTextToImageModel(
-              sequence.imageModel,
-              DEFAULT_IMAGE_MODEL
-            ),
-            aspectRatio: sequence.aspectRatio,
-            resolution: sequence.resolution,
-            stopAt,
-            videoModels: [
-              safeImageToVideoModel(sequence.videoModel, DEFAULT_VIDEO_MODEL),
-            ],
-            audioModels: [
-              safeAudioModel(sequence.musicModel, DEFAULT_MUSIC_MODEL),
-            ],
-            referenceOnly: !sequence.generateStartFrames,
-            generateVoices: sequence.generateVoices,
-            draftMotion: sequence.draftMotion,
-            targetDurationSeconds: sequence.targetDurationSeconds ?? undefined,
-            pricing: await getEffectiveFalPricing(),
-          }),
-          {
-            providers: ['fal', 'openrouter'],
-            errorMessage: 'Insufficient credits to retry storyboard',
-            sequenceId: sequence.id,
-          }
-        );
+    // A failed free sketch retries free up to dialogue (#2390).
+    const freeRetry = isFreeSketchRetry(sequence, stopAt);
+    const reservationId =
+      allowsUnfundedGeneration(stopAt) || freeRetry
+        ? undefined
+        : await reserveRunCredits(
+            context.scopedDb,
+            estimateStoryboardPreflightCost({
+              script: sequence.script ?? '',
+              imageModel: safeTextToImageModel(
+                sequence.imageModel,
+                DEFAULT_IMAGE_MODEL
+              ),
+              aspectRatio: sequence.aspectRatio,
+              resolution: sequence.resolution,
+              stopAt,
+              videoModels: [
+                safeImageToVideoModel(sequence.videoModel, DEFAULT_VIDEO_MODEL),
+              ],
+              audioModels: [
+                safeAudioModel(sequence.musicModel, DEFAULT_MUSIC_MODEL),
+              ],
+              referenceOnly: !sequence.generateStartFrames,
+              generateVoices: sequence.generateVoices,
+              draftMotion: sequence.draftMotion,
+              targetDurationSeconds:
+                sequence.targetDurationSeconds ?? undefined,
+              pricing: await getEffectiveFalPricing(),
+            }),
+            {
+              providers: ['fal', 'openrouter'],
+              errorMessage: 'Insufficient credits to retry storyboard',
+              sequenceId: sequence.id,
+            }
+          );
 
     const workflowInput: StoryboardTriggerInput = {
       userId: user.id,
       organizationId,
       sequenceId: sequence.id,
       reservationId,
+      freeSketch: freeRetry || undefined,
       options: {
         shotsPerScene: 3,
         generateThumbnails: true,

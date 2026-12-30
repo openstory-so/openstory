@@ -625,6 +625,11 @@ describe('executeSmartRetry — full retry fallback', () => {
 
     expect(reserveRunCreditsMock).not.toHaveBeenCalled();
     expect(triggerStoryboardMock).toHaveBeenCalledTimes(1);
+    // The run is told it is free, so its mid-run gates let it through.
+    expect(triggerStoryboardMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ freeSketch: true })
+    );
     expect(result.planned.estimateMicros).toBe(ZERO_MICROS);
   });
 });

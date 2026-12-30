@@ -19,6 +19,7 @@ import { openAddCreditsDialog } from './use-add-credits-dialog';
 import { useBillingGateQuery } from './use-billing-gate';
 import {
   closeBillingGate,
+  getBillingGateDetail,
   getBillingGateReason,
   useBillingGateDialogOpen,
   type BillingGateReason,
@@ -108,6 +109,8 @@ type BillingGateDialogProps = {
   context?: 'generation' | 'onboarding';
   /** `billing_gate_shown.reason` (#1301). */
   reason?: BillingGateReason;
+  /** Said in place of the stock line. */
+  detail?: string;
 };
 
 export const BillingGateDialog: React.FC<BillingGateDialogProps> = ({
@@ -118,14 +121,16 @@ export const BillingGateDialog: React.FC<BillingGateDialogProps> = ({
   returnTo,
   context = 'generation',
   reason = 'manual',
+  detail,
 }) => {
   const posthog = usePostHog();
   // Only a sequence page can ask what finishing costs (#2155).
   const inSequence = usePageContext().some((item) => item.kind === 'sequence');
 
   useEffect(() => {
-    if (open) posthog.capture('billing_gate_shown', { reason, context });
-  }, [open, reason, context, posthog]);
+    if (open)
+      posthog.capture('billing_gate_shown', { reason, context, detail });
+  }, [open, reason, context, detail, posthog]);
 
   const handleNav = () => {
     setReturnPath(returnTo);
@@ -147,9 +152,10 @@ export const BillingGateDialog: React.FC<BillingGateDialogProps> = ({
               : 'Set up billing to continue'}
           </DialogTitle>
           <DialogDescription>
-            {context === 'onboarding'
-              ? 'Add credits or connect your own API key to start creating.'
-              : 'This action uses AI credits. Add credits or connect your own key.'}
+            {detail ??
+              (context === 'onboarding'
+                ? 'Add credits or connect your own API key to start creating.'
+                : 'This action uses AI credits. Add credits or connect your own key.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -239,6 +245,7 @@ export const GlobalBillingGateDialog: React.FC = () => {
       hasFalKey={data?.hasFalKey ?? false}
       stripeEnabled={data?.stripeEnabled ?? true}
       reason={open ? getBillingGateReason() : undefined}
+      detail={open ? getBillingGateDetail() : undefined}
     />
   );
 };
