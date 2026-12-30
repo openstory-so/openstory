@@ -1092,7 +1092,16 @@ export const ScriptView: FC<{
   ) => {
     const { stopAt: runUntil, generateStartFrames, videoModels } = run;
     if (runNeedsFunds({ stopAt: runUntil, generateStartFrames })) {
-      showGate();
+      // A free slot left but the run is off the free terms: say which (#2390).
+      const refusal =
+        freeSequencesLeft > 0
+          ? freeSketchRefusal({
+              stopAt: runUntil,
+              generateStartFrames,
+              script: script ?? baseScript ?? '',
+            })
+          : null;
+      showGate('manual', refusal ?? undefined);
       return;
     }
     const flags = flagsFromStopAt(runUntil);
