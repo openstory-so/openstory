@@ -52,6 +52,8 @@ type GenerationStopSliderProps = {
   includeMusic?: boolean;
   onIncludeMusicChange?: (value: boolean) => void;
   disabled?: boolean;
+  /** On the switches under the track, e.g. to fold them away on a phone. */
+  switchesClassName?: string;
 };
 
 /**
@@ -80,6 +82,7 @@ export const GenerationStopSlider: FC<GenerationStopSliderProps> = ({
   includeMusic = true,
   onIncludeMusicChange,
   disabled = false,
+  switchesClassName,
 }) => {
   const stages = sliderStages(!generateStartFrames, generateVoices);
   const lastStop = stages.length - 1;
@@ -202,76 +205,80 @@ export const GenerationStopSlider: FC<GenerationStopSliderProps> = ({
       />
       {tickRow('below')}
       {/* A switch shows only when it changes a step this run takes. */}
-      {onGenerateStartFramesChange && includesStage(selected, 'images') && (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Switch
-              id="generate-start-frames"
-              checked={generateStartFrames}
-              onCheckedChange={(next) => {
-                onGenerateStartFramesChange(next);
-                // Off drops the Images stop; a thumb sitting on it moves up to
-                // Motion & Music so the parent's value matches the slider.
-                const nextStages = sliderStages(!next, generateVoices);
-                const moved = stopAtFromSliderIndex(
-                  sliderThumbIndex(value, nextStages),
-                  nextStages
-                );
-                if (moved !== value) onChange(moved);
-              }}
-              disabled={disabled}
-            />
-            <Label htmlFor="generate-start-frames" className="text-sm">
-              Use start frames
-            </Label>
+      <div
+        className={cn('flex flex-col gap-3 empty:hidden', switchesClassName)}
+      >
+        {onGenerateStartFramesChange && includesStage(selected, 'images') && (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="generate-start-frames"
+                checked={generateStartFrames}
+                onCheckedChange={(next) => {
+                  onGenerateStartFramesChange(next);
+                  // Off drops the Images stop; a thumb sitting on it moves up to
+                  // Motion & Music so the parent's value matches the slider.
+                  const nextStages = sliderStages(!next, generateVoices);
+                  const moved = stopAtFromSliderIndex(
+                    sliderThumbIndex(value, nextStages),
+                    nextStages
+                  );
+                  if (moved !== value) onChange(moved);
+                }}
+                disabled={disabled}
+              />
+              <Label htmlFor="generate-start-frames" className="text-sm">
+                Use start frames
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {generateStartFrames
+                ? 'Each shot’s video starts from a generated still.'
+                : 'Video is generated straight from the reference sheets.'}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {generateStartFrames
-              ? 'Each shot’s video starts from a generated still.'
-              : 'Video is generated straight from the reference sheets.'}
-          </p>
-        </div>
-      )}
-      {onIncludeMusicChange && selected === 'music' && (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Switch
-              id="include-music"
-              checked={includeMusic}
-              onCheckedChange={onIncludeMusicChange}
-              disabled={disabled}
-            />
-            <Label htmlFor="include-music" className="text-sm">
-              Music
-            </Label>
+        )}
+        {onIncludeMusicChange && selected === 'music' && (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="include-music"
+                checked={includeMusic}
+                onCheckedChange={onIncludeMusicChange}
+                disabled={disabled}
+              />
+              <Label htmlFor="include-music" className="text-sm">
+                Music
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {includeMusic
+                ? 'One track for the whole sequence.'
+                : 'No music track.'}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {includeMusic
-              ? 'One track for the whole sequence.'
-              : 'No music track.'}
-          </p>
-        </div>
-      )}
-      {onDraftFirstChange && includesStage(selected, 'motion') && (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Switch
-              id="draft-first"
-              checked={draftFirst}
-              onCheckedChange={onDraftFirstChange}
-              disabled={disabled || draftFirstLocked}
-            />
-            <Label htmlFor="draft-first" className="text-sm">
-              Draft first
-            </Label>
+        )}
+        {onDraftFirstChange && includesStage(selected, 'motion') && (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Switch
+                id="draft-first"
+                checked={draftFirst}
+                onCheckedChange={onDraftFirstChange}
+                disabled={disabled || draftFirstLocked}
+              />
+              <Label htmlFor="draft-first" className="text-sm">
+                Draft first
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {draftFirst
+                ? 'Clips render at 480p first. Approve them, then render the 1080p finals. Drafts last seven days.'
+                : 'Clips render at full quality straight away.'}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {draftFirst
-              ? 'Clips render at 480p first. Approve them, then render the 1080p finals. Drafts last seven days.'
-              : 'Clips render at full quality straight away.'}
-          </p>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 };

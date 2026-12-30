@@ -764,6 +764,7 @@ const SceneListComponent: React.FC<SceneListProps> = ({
     !offerContinue &&
     canRenderDrafts;
 
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const continueCostEstimate = useGenerationSliceEstimate({
     sequenceId,
     stopAt: continueStopAtClamped,
@@ -778,9 +779,12 @@ const SceneListComponent: React.FC<SceneListProps> = ({
     workKey: continueWork.map((u) => `${u.kind}:${u.id}`).join(','),
   });
 
+  // Folded in the phone drawer, where the options left the list no room.
+  const optionsClassName = optionsOpen ? undefined : 'max-md:hidden';
   const stepsSection = (
     <>
       <GenerationStopSlider
+        switchesClassName={optionsClassName}
         value={continueStopAtClamped}
         onChange={setContinueStopAt}
         minStage={minStage ?? undefined}
@@ -795,10 +799,24 @@ const SceneListComponent: React.FC<SceneListProps> = ({
         draftFirstLocked={locks.draft}
         disabled={isGenerating}
       />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-start md:hidden"
+        aria-expanded={optionsOpen}
+        onClick={() => setOptionsOpen((open) => !open)}
+      >
+        {optionsOpen ? 'Hide options' : 'Options'}
+      </Button>
       {/* A picker per kind of model the run will use (#2004). */}
       {offerContinue && onModelsChange && (
         // Two to a row in the phone drawer, where the footer crowds the list.
-        <div className="flex flex-col gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2">
+        <div
+          className={cn(
+            'flex flex-col gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:[&>*:last-child:nth-child(odd)]:col-span-2',
+            optionsClassName
+          )}
+        >
           {/* Voice design writes its description and range script with it. */}
           {continueUses('voice', 'spec', 'prompt:music') && (
             <ModelSelector
@@ -881,7 +899,9 @@ const SceneListComponent: React.FC<SceneListProps> = ({
             </InButtonCost>
           </Button>
           {continueWork.length > 0 && (
-            <p className="text-xs text-muted-foreground">
+            <p
+              className={cn('text-xs text-muted-foreground', optionsClassName)}
+            >
               {planWorkLine(continueWork)}
             </p>
           )}
