@@ -79,13 +79,13 @@ describe('applyGenerationMode', () => {
 });
 
 describe('mode defaults', () => {
-  it('turbo defaults are Lite / H3 Max / Sonnet 5.5', () => {
+  it('turbo defaults are Lite / H3 Max / Sonnet 5.6', () => {
     expect(defaultAnalysisModel('turbo')).toBe(TURBO_DEFAULT_ANALYSIS);
     expect(defaultImageModel('turbo')).toBe(TURBO_DEFAULT_IMAGE);
     expect(defaultVideoModel('turbo', '16:9')).toBe(TURBO_DEFAULT_VIDEO);
     expect(TURBO_DEFAULT_IMAGE).toBe('nano_banana_2_lite');
     expect(TURBO_DEFAULT_VIDEO).toBe('minimax_h3_max');
-    expect(TURBO_DEFAULT_ANALYSIS).toBe('anthropic/claude-sonnet-5.5');
+    expect(TURBO_DEFAULT_ANALYSIS).toBe('anthropic/claude-sonnet-5.6');
   });
 
   it('quality defaults are Gemini 4 Argon / GPT Image 2 / Seedance 2.5', () => {

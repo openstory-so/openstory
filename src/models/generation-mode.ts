@@ -30,7 +30,7 @@ export type SelectorGroup = (typeof SELECTOR_GROUP_ORDER)[number];
 
 /** Fast analysis models, recommendation order. Sonnet is the turbo default. */
 export const TURBO_ANALYSIS_MODELS = [
-  'anthropic/claude-sonnet-5.5',
+  'anthropic/claude-sonnet-5.6',
   'openai/gpt-6-luna',
   'anthropic/claude-opus-5-fast',
   'google/gemini-3.8-flash',
@@ -60,7 +60,7 @@ export const TURBO_AUDIO_MODELS = [
   'ace_step_1_5',
 ] as const satisfies readonly AudioModel[];
 
-export const TURBO_DEFAULT_ANALYSIS = 'anthropic/claude-sonnet-5.5' as const;
+export const TURBO_DEFAULT_ANALYSIS = 'anthropic/claude-sonnet-5.6' as const;
 export const TURBO_DEFAULT_IMAGE = 'nano_banana_2_lite' as const;
 export const TURBO_DEFAULT_VIDEO = 'minimax_h3_max' as const;
 export const TURBO_DEFAULT_AUDIO = 'elevenlabs_music' as const;

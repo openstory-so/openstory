@@ -3,7 +3,7 @@
     {
       "match": {
         "userMessage": "Rewrite this motion prompt so a video model will accept it.\n\n<ORIGINAL_PROMPT>\nMaya looks up as the door bell rings; slow push in.\n</ORIGINAL_PROMPT>\n\n<REJECTION>\nOutputAudioSensitiveContentDetected.PolicyViolation: The request failed because the output audio may be related to copyright restrictions. Request id: 02179521990753500000000000000000000ffffc0a8b792b1d233\n</REJECTION>",
-        "model": "anthropic/claude-sonnet-5.5",
+        "model": "anthropic/claude-sonnet-5.6",
         "turnIndex": 0,
         "hasToolResult": false
       },

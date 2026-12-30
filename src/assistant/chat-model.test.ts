@@ -5,8 +5,8 @@ import { chatModelFor } from './chat-model';
 
 describe('chatModelFor', () => {
   it('takes a selectable model, defaults with none, refuses anything else', () => {
-    expect(chatModelFor('anthropic/claude-sonnet-5.5', undefined)).toBe(
-      'anthropic/claude-sonnet-5.5'
+    expect(chatModelFor('anthropic/claude-sonnet-5.6', undefined)).toBe(
+      'anthropic/claude-sonnet-5.6'
     );
     expect(chatModelFor(undefined, undefined)).toBe(DEFAULT_ANALYSIS_MODEL);
     expect(() => chatModelFor('nope/model', undefined)).toThrow(
@@ -16,7 +16,7 @@ describe('chatModelFor', () => {
   });
 
   it('swaps a blocked vendor for the country, like a sequence does', () => {
-    expect(chatModelFor('anthropic/claude-sonnet-5.5', 'CN')).toBe(
+    expect(chatModelFor('anthropic/claude-sonnet-5.6', 'CN')).toBe(
       REGION_FALLBACK_MODEL
     );
   });

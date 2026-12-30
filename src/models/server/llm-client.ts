@@ -308,6 +308,7 @@ const STRUCTURED_OUTPUT_MODELS = new Set([
   'x-ai/grok-4.7',
   'anthropic/claude-fable-5.2',
   'anthropic/claude-fable-5.1',
+  'anthropic/claude-sonnet-5.6',
   'anthropic/claude-sonnet-5.5',
   'x-ai/grok-4.20',
   'anthropic/claude-opus-5.5',
@@ -337,9 +338,9 @@ function modelSupportsStructuredOutputs(model: string): boolean {
 }
 
 export const RECOMMENDED_MODELS = {
-  creative: 'anthropic/claude-sonnet-5.5',
-  structured: 'anthropic/claude-sonnet-5.5',
-  fast: 'anthropic/claude-sonnet-5.5',
+  creative: 'anthropic/claude-sonnet-5.6',
+  structured: 'anthropic/claude-sonnet-5.6',
+  fast: 'anthropic/claude-sonnet-5.6',
   premium: 'anthropic/claude-fable-5.2',
 } as const;
 
