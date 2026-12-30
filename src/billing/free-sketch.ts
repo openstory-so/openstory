@@ -13,7 +13,6 @@ import { type GenerationStage, stageIndex } from '@/sequences/pipeline';
 export const FREE_SEQUENCE_LIMIT = 3;
 /** Vision calls on uploaded stills, per organization, across all its sequences. */
 export const FREE_VISION_LIMIT = 10;
-export const FREE_SCRIPT_MAX_CHARS = 3000;
 const FREE_STOP_AT: GenerationStage = 'dialogue';
 export const FREE_ANALYSIS_MODEL = TURBO_DEFAULT_ANALYSIS;
 export const FREE_IMAGE_MODEL = TURBO_DEFAULT_IMAGE;
@@ -22,16 +21,12 @@ export const FREE_IMAGE_MODEL = TURBO_DEFAULT_IMAGE;
 export function freeSketchRefusal(run: {
   stopAt: GenerationStage;
   generateStartFrames: boolean;
-  script: string;
 }): string | null {
   if (stageIndex(run.stopAt) > stageIndex(FREE_STOP_AT)) {
     return 'Free animatics stop at dialogue. Add credits to render video or music.';
   }
   if (run.generateStartFrames) {
     return 'Free animatics have no start frames. Add credits to turn them on.';
-  }
-  if (run.script.length > FREE_SCRIPT_MAX_CHARS) {
-    return `Free animatics take a script up to ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters. Shorten it or add credits.`;
   }
   return null;
 }
@@ -41,7 +36,6 @@ export function isFreeSketchRetry(
   sequence: {
     freeSketch: boolean;
     generateStartFrames: boolean;
-    script: string | null;
     analysisModel: string;
     imageModel: string;
   },
@@ -54,7 +48,6 @@ export function isFreeSketchRetry(
     freeSketchRefusal({
       stopAt,
       generateStartFrames: sequence.generateStartFrames,
-      script: sequence.script ?? '',
     }) === null
   );
 }

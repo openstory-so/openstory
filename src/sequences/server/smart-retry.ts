@@ -370,6 +370,7 @@ export async function executeSmartRetry(
           organizationId,
           sequenceId: sequence.id,
           reservationId,
+          freeSketch: freeRetry || undefined,
           options: {
             shotsPerScene: 3,
             generateThumbnails: true,

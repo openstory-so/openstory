@@ -189,7 +189,8 @@ export const SequenceDialogueLines: React.FC<{
         const speaking = speakingOf(group);
         return (
           <div key={group.sceneId} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between gap-2">
+            {/* Stacked on a phone: the buttons left the title a few characters wide. */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               {onSelectScene && isScene ? (
                 <button
                   type="button"
@@ -201,7 +202,7 @@ export const SequenceDialogueLines: React.FC<{
               ) : (
                 <span className="text-sm font-medium">{group.title}</span>
               )}
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1 sm:shrink-0">
                 {isScene && speaking.length > 0 ? (
                   <UploadSceneDialogueButton
                     sequenceId={sequenceId}

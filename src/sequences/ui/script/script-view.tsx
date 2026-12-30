@@ -3,11 +3,7 @@ import { elementKindFromFilename } from '@/cast/element-kind';
 import { ThinkingBar } from '@/ui/ai/thinking-bar';
 import { useAuthGate } from '@/platform/ui/auth/auth-gate-provider';
 import { InButtonCost } from '@/billing/ui/action-cost';
-import {
-  FREE_SCRIPT_MAX_CHARS,
-  FREE_SEQUENCE_LIMIT,
-  freeSketchRefusal,
-} from '@/billing/free-sketch';
+import { FREE_SEQUENCE_LIMIT, freeSketchRefusal } from '@/billing/free-sketch';
 import { useVoiceDesignAvailable } from '@/cast/ui/use-voice-design-available';
 import {
   useViaAvailability,
@@ -1012,9 +1008,7 @@ export const ScriptView: FC<{
   const isFreeRun = (run: {
     stopAt: GenerationStage;
     generateStartFrames: boolean;
-  }) =>
-    freeSequencesLeft > 0 &&
-    freeSketchRefusal({ ...run, script: script ?? baseScript ?? '' }) === null;
+  }) => freeSequencesLeft > 0 && freeSketchRefusal(run) === null;
   const freeSketch = isFreeRun({ stopAt, generateStartFrames });
   const runNeedsFunds = (run: {
     stopAt: GenerationStage;
@@ -1092,7 +1086,12 @@ export const ScriptView: FC<{
   ) => {
     const { stopAt: runUntil, generateStartFrames, videoModels } = run;
     if (runNeedsFunds({ stopAt: runUntil, generateStartFrames })) {
-      showGate();
+      // A free slot left but the run is off the free terms: say which (#2390).
+      const refusal =
+        freeSequencesLeft > 0
+          ? freeSketchRefusal({ stopAt: runUntil, generateStartFrames })
+          : null;
+      showGate('manual', refusal ?? undefined);
       return;
     }
     const flags = flagsFromStopAt(runUntil);
@@ -1956,7 +1955,7 @@ export const ScriptView: FC<{
               </button>
               <span className="hidden text-xs text-muted-foreground sm:block sm:text-right">
                 {freeSketch
-                  ? `Free animatic, ${freeSequencesLeft} of ${FREE_SEQUENCE_LIMIT} left: up to dialogue, ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters, on Turbo models`
+                  ? `Free animatic, ${freeSequencesLeft} of ${FREE_SEQUENCE_LIMIT} left: up to dialogue, on Turbo models`
                   : isEditing
                     ? analysisModels.length === 1
                       ? '1 copy will be created'
