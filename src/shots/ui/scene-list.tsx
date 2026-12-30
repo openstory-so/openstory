@@ -781,6 +781,17 @@ const SceneListComponent: React.FC<SceneListProps> = ({
 
   // Folded in the phone drawer, where the options left the list no room.
   const optionsClassName = optionsOpen ? undefined : 'max-md:hidden';
+  const optionsToggle = (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="self-start md:hidden"
+      aria-expanded={optionsOpen}
+      onClick={() => setOptionsOpen((open) => !open)}
+    >
+      {optionsOpen ? 'Hide options' : 'Options'}
+    </Button>
+  );
   const stepsSection = (
     <>
       <GenerationStopSlider
@@ -799,15 +810,7 @@ const SceneListComponent: React.FC<SceneListProps> = ({
         draftFirstLocked={locks.draft}
         disabled={isGenerating}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-start md:hidden"
-        aria-expanded={optionsOpen}
-        onClick={() => setOptionsOpen((open) => !open)}
-      >
-        {optionsOpen ? 'Hide options' : 'Options'}
-      </Button>
+      {optionsToggle}
       {/* A picker per kind of model the run will use (#2004). */}
       {offerContinue && onModelsChange && (
         // Two to a row in the phone drawer, where the footer crowds the list.
@@ -1163,37 +1166,40 @@ const SceneListComponent: React.FC<SceneListProps> = ({
               work: one primary button at a time. */}
           {showButton && !offerContinue && (
             <div className="flex flex-col gap-3">
-              <MotionModelSelector
-                selectedModel={videoModel}
-                onModelChange={(model) => {
-                  setVideoModel(model);
-                  onVideoModelChange?.(model);
-                }}
-                aspectRatio={aspectRatio}
-                styleCategory={styleCategory}
-                styleName={styleName}
-                disabled={isGenerating || isMotionInProgress}
-                // A batch can mix modes, and submit validates the model against
-                // every reference-only shot in it — so one such shot is enough to
-                // rule out an image-to-video-only model for the whole run.
-                referenceOnly={batchRendersReferenceOnly}
-              />
-              {onResolutionChange && (
-                <MotionResolutionPicker
-                  model={videoModel}
-                  value={resolution ?? DEFAULT_RESOLUTION}
-                  onChange={onResolutionChange}
-                  draft={draftFirst}
+              {!showSteps && optionsToggle}
+              <div className={cn('flex flex-col gap-3', optionsClassName)}>
+                <MotionModelSelector
+                  selectedModel={videoModel}
+                  onModelChange={(model) => {
+                    setVideoModel(model);
+                    onVideoModelChange?.(model);
+                  }}
+                  aspectRatio={aspectRatio}
+                  styleCategory={styleCategory}
+                  styleName={styleName}
                   disabled={isGenerating || isMotionInProgress}
+                  // A batch can mix modes, and submit validates the model against
+                  // every reference-only shot in it — so one such shot is enough to
+                  // rule out an image-to-video-only model for the whole run.
+                  referenceOnly={batchRendersReferenceOnly}
                 />
-              )}
-              {includeMusic && (
-                <MusicModelSelector
-                  selectedModel={musicModel}
-                  onModelChange={setMusicModel}
-                  disabled={isGenerating || isMotionInProgress}
-                />
-              )}
+                {onResolutionChange && (
+                  <MotionResolutionPicker
+                    model={videoModel}
+                    value={resolution ?? DEFAULT_RESOLUTION}
+                    onChange={onResolutionChange}
+                    draft={draftFirst}
+                    disabled={isGenerating || isMotionInProgress}
+                  />
+                )}
+                {includeMusic && (
+                  <MusicModelSelector
+                    selectedModel={musicModel}
+                    onModelChange={setMusicModel}
+                    disabled={isGenerating || isMotionInProgress}
+                  />
+                )}
+              </div>
               <div className="flex flex-col gap-1">
                 <Button
                   variant="default"
@@ -1221,7 +1227,10 @@ const SceneListComponent: React.FC<SceneListProps> = ({
               {offerDraftFirst && !showSteps && (
                 <label
                   htmlFor="batch-draft-motion"
-                  className="flex items-center gap-2 text-sm text-muted-foreground"
+                  className={cn(
+                    'flex items-center gap-2 text-sm text-muted-foreground',
+                    optionsClassName
+                  )}
                 >
                   <Checkbox
                     id="batch-draft-motion"
@@ -1245,11 +1254,14 @@ const SceneListComponent: React.FC<SceneListProps> = ({
 
           {showMusicFooter && !offerContinue && (
             <div className="flex flex-col gap-3">
-              <MusicModelSelector
-                selectedModel={musicModel}
-                onModelChange={setMusicModel}
-                disabled={isGenerating}
-              />
+              {!showSteps && optionsToggle}
+              <div className={optionsClassName}>
+                <MusicModelSelector
+                  selectedModel={musicModel}
+                  onModelChange={setMusicModel}
+                  disabled={isGenerating}
+                />
+              </div>
               <Button
                 variant="default"
                 className="w-full"
