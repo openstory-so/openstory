@@ -796,6 +796,7 @@ const SceneListComponent: React.FC<SceneListProps> = ({
     <>
       <GenerationStopSlider
         switchesClassName={optionsClassName}
+        beforeSwitches={optionsToggle}
         value={continueStopAtClamped}
         onChange={setContinueStopAt}
         minStage={minStage ?? undefined}
@@ -810,7 +811,6 @@ const SceneListComponent: React.FC<SceneListProps> = ({
         draftFirstLocked={locks.draft}
         disabled={isGenerating}
       />
-      {optionsToggle}
       {/* A picker per kind of model the run will use (#2004). */}
       {offerContinue && onModelsChange && (
         // Two to a row in the phone drawer, where the footer crowds the list.

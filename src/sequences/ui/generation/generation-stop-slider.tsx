@@ -11,7 +11,7 @@ import { Label } from '@/ui/shadcn/label';
 import { Slider } from '@/ui/shadcn/slider';
 import { Switch } from '@/ui/shadcn/switch';
 import { cn } from '@/ui/utils';
-import { useEffect, type FC } from 'react';
+import { useEffect, type FC, type ReactNode } from 'react';
 
 type GenerationStopSliderProps = {
   value: GenerationStage;
@@ -54,6 +54,8 @@ type GenerationStopSliderProps = {
   disabled?: boolean;
   /** On the switches under the track, e.g. to fold them away on a phone. */
   switchesClassName?: string;
+  /** Sits between the track and the switches, e.g. the button that unfolds them. */
+  beforeSwitches?: ReactNode;
 };
 
 /**
@@ -83,6 +85,7 @@ export const GenerationStopSlider: FC<GenerationStopSliderProps> = ({
   onIncludeMusicChange,
   disabled = false,
   switchesClassName,
+  beforeSwitches,
 }) => {
   const stages = sliderStages(!generateStartFrames, generateVoices);
   const lastStop = stages.length - 1;
@@ -204,6 +207,7 @@ export const GenerationStopSlider: FC<GenerationStopSliderProps> = ({
         aria-label="How far generation should run"
       />
       {tickRow('below')}
+      {beforeSwitches}
       {/* A switch shows only when it changes a step this run takes. */}
       <div
         className={cn('flex flex-col gap-3 empty:hidden', switchesClassName)}
