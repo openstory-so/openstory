@@ -407,6 +407,8 @@ export class UpdateStaleShotsWorkflow extends OpenStoryWorkflowEntrypoint<Update
       // Sheets and voices have no preflight of their own (per-shot renders
       // do): check the wave's click-time price before spawning any of it.
       await step.do('gate-references', async () => {
+        // A free sketch has no balance to check (#2390).
+        if (input.freeSketch) return;
         // One aggregate check covers this wave's simultaneous platform spend.
         // A fal BYOK key covers sheets, but never the platform-only voices.
         const ownSheets = await scopedDb.liveRead.apiKeys.hasUsableKey('fal');
@@ -1404,6 +1406,8 @@ export class UpdateStaleShotsWorkflow extends OpenStoryWorkflowEntrypoint<Update
     // shot's own gate then refuses it by name instead of the run failing here.
     const canRecordScenes = dialogueSpeech
       ? await step.do('gate-dialogue-audio', async () => {
+          // A free sketch records its dialogue unheld (#2390).
+          if (input.freeSketch) return true;
           try {
             await requireCredits(
               scopedDb.liveRead,

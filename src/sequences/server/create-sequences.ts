@@ -432,6 +432,7 @@ export const createSequences = createServerOnlyFn(
               organizationId,
               sequenceId: sequence.id,
               reservationId,
+              freeSketch: freeSketch || undefined,
               notify: context.notify,
               imageModels,
               videoModels,

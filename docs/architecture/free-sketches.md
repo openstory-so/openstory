@@ -35,6 +35,15 @@ public API, MCP and the assistant:
   `billing_skipped_deduction`. Those events are the measure of what a free
   sketch costs us.
 
+The run carries `freeSketch` on its payload, set by the trigger that skipped
+the hold (`createSequences`, a free `executeSmartRetry`) and passed from
+`StoryboardWorkflow` to `UpdateStaleShotsWorkflow`. There it lets two gates
+through that would otherwise find no balance: `gate-references` (sheets and
+voices) and `gate-dialogue-audio`. The video and lip-sync gates do not read
+it. Without it every free sketch failed at the references wave (found
+2026-12-30). New voices are Seed voices wherever Seed is configured
+(`newVoiceProvider`), so a free sketch takes no ElevenLabs voice slot there.
+
 `sequences.free_sketch` marks the sequence. Retrying a failed free sketch is
 free up to dialogue: `executeSmartRetry` skips the hold for the full and image
 retries (`isFreeSketchRetry`), so the scenes view and MCP `retry_failed_work`

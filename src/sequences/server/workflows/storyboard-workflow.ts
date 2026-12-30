@@ -302,6 +302,7 @@ export class StoryboardWorkflow extends OpenStoryWorkflowEntrypoint<StoryboardWo
           reservationId: input.reservationId,
           plan,
           freshRun: !input.plan,
+          freeSketch: input.freeSketch,
           announcePhases: true,
           leftoverGrokShotIds: input.leftoverGrokShotIds,
         },
