@@ -51,6 +51,7 @@ export const LLMTR_UNMAPPED_MODEL_IDS = [
   'openai/gpt-6.3-astra', // LLMTR support and pricing not yet verified.
   'anthropic/claude-fable-5.2', // LLMTR support and pricing not yet verified.
   'anthropic/claude-opus-5.5', // LLMTR support and pricing not yet verified.
+  'openai/gpt-6.2-sol', // LLMTR support and pricing not yet verified.
   'openai/gpt-6.1-sol', // LLMTR support and pricing not yet verified.
   'openai/gpt-6-luna', // LLMTR support and pricing not yet verified.
   'openai/gpt-6.1-terra', // LLMTR support and pricing not yet verified.
