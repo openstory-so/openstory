@@ -270,6 +270,8 @@ export interface ShotVariantWorkflowResult {
  * asked for. Call sites build the smaller {@link StoryboardTriggerInput}.
  */
 export interface StoryboardWorkflowInput extends SequenceWorkflowContext {
+  /** Free sketch (#2390): set by the trigger that skipped the hold, never by a client. */
+  freeSketch?: boolean;
   title: string;
   script: string;
   /** Request country captured at launch; only a fallback for character background. */
@@ -997,6 +999,8 @@ export type RegenerateShotSnapshot = {
 export interface UpdateStaleShotsWorkflowInput extends SequenceWorkflowContext {
   /** Fresh handoff announces each phase in order; existing continue keeps its schedule. */
   freshRun?: boolean;
+  /** @see StoryboardWorkflowInput.freeSketch — references and dialogue run ungated. */
+  freeSketch?: boolean;
   sequenceId: string;
   /**
    * The frozen regeneration plan. Optional only because an instance queued by

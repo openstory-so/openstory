@@ -23,9 +23,10 @@ written gives the slot back (`releaseFreeSequence`). A failed run does not.
 Decided in `createSequences`, the one create path behind the composer, the
 public API, MCP and the assistant:
 
-- stop at dialogue at most, no start frames, script up to 3,000 characters
+- stop at dialogue at most, no start frames
   (`freeSketchRefusal` in `src/billing/free-sketch.ts`; a run outside these is
-  refused with the reason as a 402, not trimmed);
+  refused with the reason as a 402, not trimmed). The script may be any
+  length: the first 3,000-character cap refused about 40% of real scripts;
 - our models: `FREE_ANALYSIS_MODEL` and `FREE_IMAGE_MODEL` (the Turbo
   defaults), one analysis model only;
 - reference-only, so the stills stage is skipped and the shot image is the
@@ -34,6 +35,15 @@ public API, MCP and the assistant:
 - no credit hold. Each charge finds no balance, skips, and is reported as
   `billing_skipped_deduction`. Those events are the measure of what a free
   sketch costs us.
+
+The run carries `freeSketch` on its payload, set by the trigger that skipped
+the hold (`createSequences`, a free `executeSmartRetry` or `retryStoryboardFn`) and passed from
+`StoryboardWorkflow` to `UpdateStaleShotsWorkflow`. There it lets two gates
+through that would otherwise find no balance: `gate-references` (sheets and
+voices) and `gate-dialogue-audio`. The video and lip-sync gates do not read
+it. Without it every free sketch failed at the references wave (found
+2026-12-30). New voices are Seed voices wherever Seed is configured
+(`newVoiceProvider`), so a free sketch takes no ElevenLabs voice slot there.
 
 `sequences.free_sketch` marks the sequence. Retrying a failed free sketch is
 free up to dialogue: `executeSmartRetry` skips the hold for the full and image
@@ -76,7 +86,8 @@ nudge, not a lock: the media stays on its `/r2/…` urls, which the theatre and
 the MCP `get_*` tools still hand out.
 
 The composer asks `freeSketchRefusal` too, so a run off the free terms opens
-the billing gate instead of failing on the server.
+the billing gate instead of failing on the server. The gate says the reason
+in place of its stock line.
 
 Users see them as "free animatics". `FreeAnimaticsDialog`
 (`src/billing/ui/free-animatics-dialog.tsx`, mounted in `AppLayout`) says

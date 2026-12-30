@@ -67,19 +67,12 @@ describe('free sketches (#2390)', () => {
     expect(await freeSequencesLeft(scoped)).toBe(0);
   });
 
-  it('refuses a run past dialogue, with start frames, or over length', () => {
-    const ok = {
-      stopAt: 'dialogue',
-      generateStartFrames: false,
-      script: 'x',
-    } as const;
+  it('refuses a run past dialogue or with start frames', () => {
+    const ok = { stopAt: 'dialogue', generateStartFrames: false } as const;
     expect(freeSketchRefusal(ok)).toBeNull();
     expect(freeSketchRefusal({ ...ok, stopAt: 'motion' })).toMatch(/dialogue/);
     expect(freeSketchRefusal({ ...ok, generateStartFrames: true })).toMatch(
       /start frames/
-    );
-    expect(freeSketchRefusal({ ...ok, script: 'x'.repeat(3001) })).toMatch(
-      /3,000/
     );
   });
 
@@ -87,7 +80,6 @@ describe('free sketches (#2390)', () => {
     const sketch = {
       freeSketch: true,
       generateStartFrames: false,
-      script: 'INT. ROOM',
       analysisModel: FREE_ANALYSIS_MODEL,
       imageModel: FREE_IMAGE_MODEL,
     };
@@ -98,9 +90,6 @@ describe('free sketches (#2390)', () => {
     ).toBe(false);
     expect(
       isFreeSketchRetry({ ...sketch, imageModel: 'nano_banana_2' }, 'dialogue')
-    ).toBe(false);
-    expect(
-      isFreeSketchRetry({ ...sketch, script: 'x'.repeat(3001) }, 'dialogue')
     ).toBe(false);
   });
 });

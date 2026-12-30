@@ -12,9 +12,18 @@ import { createDialogStore } from '@/ui/create-dialog-store';
 export type BillingGateReason = 'insufficient' | 'zero' | 'manual';
 
 const store = createDialogStore<BillingGateReason>();
+// Read only while the gate is open, in the browser, like the store's payload.
+let gateDetail: string | undefined;
 
-export const openBillingGate = (reason: BillingGateReason = 'manual') =>
+/** `detail` replaces the gate's stock line, e.g. why a run is not a free one. */
+export const openBillingGate = (
+  reason: BillingGateReason = 'manual',
+  detail?: string
+) => {
+  gateDetail = detail;
   store.open(reason);
+};
 export const getBillingGateReason = () => store.getPayload() ?? 'manual';
+export const getBillingGateDetail = () => gateDetail;
 export const closeBillingGate = store.close;
 export const useBillingGateDialogOpen = store.useIsOpen;

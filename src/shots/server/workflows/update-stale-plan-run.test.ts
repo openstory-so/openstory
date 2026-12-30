@@ -825,6 +825,50 @@ describe('fresh executor parity (#1891)', () => {
     });
   });
 
+  it('runs a free sketch through references and dialogue with no balance (#2390)', async () => {
+    const messages = () =>
+      requireCredits.mock.calls.map(
+        // third argument is the gate's options
+        ([, , opts]) => asStub<{ errorMessage?: string }>(opts).errorMessage
+      );
+    const freePlan = () =>
+      plan({
+        targets: [clipTarget('a')],
+        references: asStub<never>({
+          ...references,
+          cost: { sheets: 20, voices: 30 },
+        }),
+        dialogueSpeech: {
+          scenes: [
+            {
+              voiced: [],
+              dialogueVersionIdByShotId: {},
+              shotSeconds: {},
+              forceAdoptShotIds: [],
+            },
+          ],
+          minDurationSeconds: 1,
+          maxDurationSeconds: 10,
+        },
+      });
+    await run(freePlan(), { freshRun: true, freeSketch: true });
+    expect(spawned()).toContain('spawn-character-voice-maya');
+    expect(spawned()).toContain('spawn-dialogue-audio');
+    expect(messages()).not.toContain(
+      'Insufficient credits for references and voices'
+    );
+    expect(messages()).not.toContain('Insufficient credits for dialogue audio');
+    // Anything past dialogue still asks for funds.
+    expect(messages()).toContain('Insufficient credits for video generation');
+
+    requireCredits.mockClear();
+    await run(freePlan(), { freshRun: true });
+    expect(messages()).toContain(
+      'Insufficient credits for references and voices'
+    );
+    expect(messages()).toContain('Insufficient credits for dialogue audio');
+  });
+
   it('renders each image model once with one selectable primary and shared reservation', async () => {
     const result = await run(
       plan({
