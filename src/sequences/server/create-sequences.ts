@@ -110,7 +110,6 @@ export const createSequences = createServerOnlyFn(
       const refusal = freeSketchRefusal({
         stopAt: data.stopAt,
         generateStartFrames: data.generateStartFrames ?? false,
-        script: data.script,
       });
       if (refusal) throw new InsufficientCreditsError(refusal);
     }

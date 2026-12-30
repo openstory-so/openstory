@@ -23,9 +23,10 @@ written gives the slot back (`releaseFreeSequence`). A failed run does not.
 Decided in `createSequences`, the one create path behind the composer, the
 public API, MCP and the assistant:
 
-- stop at dialogue at most, no start frames, script up to 3,000 characters
+- stop at dialogue at most, no start frames
   (`freeSketchRefusal` in `src/billing/free-sketch.ts`; a run outside these is
-  refused with the reason as a 402, not trimmed);
+  refused with the reason as a 402, not trimmed). The script may be any
+  length: the first 3,000-character cap refused about 40% of real scripts;
 - our models: `FREE_ANALYSIS_MODEL` and `FREE_IMAGE_MODEL` (the Turbo
   defaults), one analysis model only;
 - reference-only, so the stills stage is skipped and the shot image is the
@@ -85,7 +86,8 @@ nudge, not a lock: the media stays on its `/r2/…` urls, which the theatre and
 the MCP `get_*` tools still hand out.
 
 The composer asks `freeSketchRefusal` too, so a run off the free terms opens
-the billing gate instead of failing on the server.
+the billing gate instead of failing on the server. The gate says the reason
+in place of its stock line.
 
 Users see them as "free animatics". `FreeAnimaticsDialog`
 (`src/billing/ui/free-animatics-dialog.tsx`, mounted in `AppLayout`) says

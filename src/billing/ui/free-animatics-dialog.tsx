@@ -17,10 +17,7 @@ import {
 } from '@/ui/shadcn/dialog';
 import { useUser } from '@/platform/ui/use-user';
 import { useBillingGate } from '@/billing/ui/use-billing-gate';
-import {
-  FREE_SCRIPT_MAX_CHARS,
-  FREE_SEQUENCE_LIMIT,
-} from '@/billing/free-sketch';
+import { FREE_SEQUENCE_LIMIT } from '@/billing/free-sketch';
 
 const SEEN_KEY = 'openstory:free-animatics-seen';
 
@@ -45,7 +42,7 @@ function subscribeNever(): () => void {
 }
 
 const INCLUDED = [
-  `A script up to ${FREE_SCRIPT_MAX_CHARS.toLocaleString('en')} characters, split into scenes and shots`,
+  'Your script, split into scenes and shots',
   'A storyboard still for every shot',
   'Character and location sheets, and a voice for each character',
   'The dialogue, recorded and cut to the storyboard',
